@@ -1,0 +1,148 @@
+{
+  "app_name": "يلا كارز",
+  "tagline": "سوبر آب السيارات في مصر",
+  "tabs": {
+    "home": "الرئيسية",
+    "map": "الخريطة",
+    "garage": "جراجي",
+    "requests": "الطلبات",
+    "profile": "حسابي"
+  },
+  "common": {
+    "loading": "جاري التحميل...",
+    "retry": "إعادة المحاولة",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد",
+    "save": "حفظ",
+    "search": "بحث",
+    "see_all": "عرض الكل",
+    "egp": "ج.م",
+    "km": "كم",
+    "error_generic": "حدث خطأ غير متوقع، يرجى المحاولة مرة أخرى.",
+    "error_network": "لا يوجد اتصال بالإنترنت، تحقق من الشبكة.",
+    "error_timeout": "انتهت مهلة الاتصال بالخادم.",
+    "coming_soon": "قريباً في يلا كارز"
+  },
+  "auth": {
+    "login": "تسجيل الدخول",
+    "register": "إنشاء حساب",
+    "logout": "تسجيل الخروج",
+    "phone_label": "رقم الموبايل المصري",
+    "phone_hint": "01XXXXXXXXX",
+    "email_label": "البريد الإلكتروني",
+    "email_hint": "name@example.com",
+    "password_label": "كلمة المرور",
+    "password_hint": "••••••••",
+    "confirm_password_label": "تأكيد كلمة المرور",
+    "confirm_password_hint": "••••••••",
+    "full_name_label": "الاسم الكامل",
+    "full_name_hint": "مثال: أحمد محمود",
+    "forgot_password": "نسيت كلمة المرور؟",
+    "otp_title": "التحقق برمز OTP",
+    "welcome_back": "أهلاً بك مجدداً في يلا كارز",
+    "create_account_title": "انضم إلى عائلة يلا كارز",
+    "create_account_subtitle": "أنشئ حسابك واستمتع بجميع خدمات السيارات في مكان واحد",
+    "login_subtitle": "سجّل دخولك للوصول إلى جراجك ومشترياتك وخدماتك",
+    "tab_phone": "رقم الهاتف",
+    "tab_email": "البريد الإلكتروني",
+    "or_continue_with": "أو المتابعة عبر",
+    "sign_in_with_google": "المتابعة باستخدام Google",
+    "sign_in_with_microsoft": "المتابعة باستخدام Microsoft",
+    "dont_have_account": "ليس لديك حساب؟",
+    "already_have_account": "لديك حساب بالفعل؟",
+    "terms_notice": "بمتابعتك، فإنك توافق على شروط الخدمة وسياسة الخصوصية الخاصة بـ يلا كارز",
+    "enter_phone_title": "مرحباً بك في يلا كارز",
+    "enter_phone_desc": "سجّل دخولك أو افتح حسابك فوراً برقم هاتفك",
+    "send_otp_btn": "إرسال رمز التأكيد",
+    "otp_verification_title": "تأكيد رقم الهاتف",
+    "otp_sent_to": "أدخل رمز التحقق المكون من 6 أرقام المرسل إلى",
+    "edit_number": "تعديل الرقم",
+    "verify_and_continue": "تأكيد والدخول للبرنامج",
+    "resend_code": "إعادة إرسال الرمز",
+    "resend_code_in": "إعادة الإرسال بعد",
+    "sec": "ثانية",
+    "didnt_receive_code": "لم تستلم الرمز؟",
+    "invalid_otp": "يرجى كتابة رمز التحقق المكون من 6 أرقام",
+    "or_login_with": "أو المتابعة عبر",
+    "switch_to_email": "تسجيل الدخول بالبريد الإلكتروني",
+    "switch_to_phone": "تسجيل الدخول برقم الهاتف",
+    "auto_login_hint": "سيتم تسجيل دخولك أو إنشاء حسابك تلقائياً بعد تأكيد الرمز"
+  },
+  "home": {
+    "greeting": "أهلاً بك في يلا كارز",
+    "search_hint": "ابحث عن سيارات، قطع غيار، مراكز خدمة...",
+    "quick_services": "الخدمات السريعة",
+    "car_catalog": "دليل السيارات والـ 3D",
+    "marketplaces": "السوق والبيع والشراء",
+    "tow_truck_sos": "ونش إنقاذ سريع SOS",
+    "business_hub": "بوابة الأعمال والشركاء",
+    "ai_doctor": "دكتور الأعطال الذكي",
+    "nearby_workshops": "مراكز صيانة قريبة"
+  },
+  "catalog": {
+    "title": "دليل السيارات",
+    "view_3d": "معاينة ثلاثية الأبعاد 3D",
+    "deep_specs": "المواصفات الفنية الكاملة",
+    "compare": "مقارنة"
+  },
+  "map": {
+    "title": "خريطة الخدمات",
+    "workshops": "مراكز صيانة",
+    "gas_stations": "محطات وقود وEV",
+    "spare_parts": "قطع غيار",
+    "locate_me": "موقعي الحالي"
+  },
+  "marketplaces": {
+    "title": "السوق",
+    "buy_sell": "بيع وشراء سيارات",
+    "spare_parts": "قطع الغيار",
+    "rental": "إيجار سيارات",
+    "instructors": "مدربين قيادة"
+  },
+  "tow_truck": {
+    "sos_title": "طلب ونش إنقاذ SOS",
+    "sos_subtitle": "عروض أسعار فورية وتتبع مباشر على الخريطة",
+    "request_now": "اطلب ونش الآن",
+    "active_bids": "عروض الأسعار المتاحة",
+    "live_tracking": "التتبع المباشر"
+  },
+  "garage": {
+    "title": "جراجي الذكي",
+    "car_health": "حالة السيارة",
+    "reminders": "تنبيهات الصيانة والتراخيص",
+    "ai_doctor": "دكتور الأعطال AI",
+    "smart_tools": "الأدوات الذكية"
+  },
+  "requests": {
+    "title": "الطلبات والطوارئ",
+    "bookings": "الحجوزات",
+    "sos_history": "طلبات الإنقاذ SOS"
+  },
+  "business_hub": {
+    "title": "بوابة الأعمال",
+    "branches": "إدارة الفروع",
+    "staff_roles": "صلاحيات الموظفين",
+    "orders": "الطلبات الواردة"
+  },
+  "chat": {
+    "title": "المحادثات",
+    "type_message": "اكتب رسالتك...",
+    "context_card": "تفاصيل الإعلان"
+  },
+  "profile": {
+    "title": "حسابي",
+    "language": "اللغة (العربية / English)",
+    "dark_mode": "الوضع الليلي",
+    "business_portal": "بوابة الأعمال للتجار",
+    "chats": "المحادثات الفورية"
+  },
+  "validation": {
+    "required": "هذا الحقل مطلوب",
+    "invalid_egypt_phone": "أدخل رقم موبايل مصري صحيح (010/011/012/015)",
+    "invalid_egypt_plate": "أدخل رقم لوحة سيارة مصرية صحيح",
+    "invalid_email": "أدخل بريد إلكتروني صحيح",
+    "invalid_password": "كلمة المرور يجب أن لا تقل عن 8 أحرف",
+    "passwords_do_not_match": "كلمتا المرور غير متطابقتين"
+  }
+}
+

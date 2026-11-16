@@ -1,0 +1,32 @@
+/// Asset directory and file path constants for YallaCars.
+abstract final class AppAssets {
+  static const String translationsPath = 'assets/translations';
+
+  // Base Folders
+  static const String _images = 'assets/images';
+  static const String _icons = 'assets/icons';
+  static const String _svg = 'assets/svg';
+  static const String _models3d = 'assets/3d';
+  static const String _sounds = 'assets/sounds';
+
+  // Images
+  static const String logo = '$_images/yalla_cars_logo.png';
+  static const String placeholderCar = '$_images/car_placeholder.png';
+
+  // Icons & SVGs
+  static const String iconTowTruck = '$_svg/tow_truck.svg';
+  static const String iconWorkshop = '$_svg/workshop.svg';
+  static const String iconAiDoctor = '$_svg/ai_doctor.svg';
+  static const String iconCar3d = '$_icons/car_3d.png';
+  static const String errorIllustration = '$_icons/error.svg';
+  static const String loadingIllustration = '$_icons/loading.svg';
+  static const String iconGoogle = '$_icons/google.svg';
+  static const String iconMicrosoft = '$_icons/microsoft.svg';
+
+  // 3D Models (.glb)
+  static const String defaultCarModel3d = '$_models3d/default_sedan.glb';
+
+  // Sounds & Audio Alerts
+  static const String soundNotification = '$_sounds/notification_sound.mp3';
+}
+

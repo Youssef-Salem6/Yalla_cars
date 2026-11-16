@@ -1,0 +1,148 @@
+{
+  "app_name": "YallaCars",
+  "tagline": "Egypt's Automotive Super App",
+  "tabs": {
+    "home": "Home",
+    "map": "Map",
+    "garage": "My Garage",
+    "requests": "Requests",
+    "profile": "Profile"
+  },
+  "common": {
+    "loading": "Loading...",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "search": "Search",
+    "see_all": "See All",
+    "egp": "EGP",
+    "km": "km",
+    "error_generic": "An unexpected error occurred. Please try again.",
+    "error_network": "No internet connection. Please check your network.",
+    "error_timeout": "Connection timed out.",
+    "coming_soon": "Coming soon on YallaCars"
+  },
+  "auth": {
+    "login": "Sign In",
+    "register": "Create Account",
+    "logout": "Sign Out",
+    "phone_label": "Egyptian Mobile Number",
+    "phone_hint": "01XXXXXXXXX",
+    "email_label": "Email Address",
+    "email_hint": "name@example.com",
+    "password_label": "Password",
+    "password_hint": "••••••••",
+    "confirm_password_label": "Confirm Password",
+    "confirm_password_hint": "••••••••",
+    "full_name_label": "Full Name",
+    "full_name_hint": "e.g. Ahmed Mahmoud",
+    "forgot_password": "Forgot Password?",
+    "otp_title": "OTP Verification",
+    "welcome_back": "Welcome back to YallaCars",
+    "create_account_title": "Join YallaCars Egypt",
+    "create_account_subtitle": "Create your account and manage all your car services in one place",
+    "login_subtitle": "Sign in to access your garage, orders, and automotive services",
+    "tab_phone": "Phone Number",
+    "tab_email": "Email Address",
+    "or_continue_with": "Or continue with",
+    "sign_in_with_google": "Continue with Google",
+    "sign_in_with_microsoft": "Continue with Microsoft",
+    "dont_have_account": "Don't have an account?",
+    "already_have_account": "Already have an account?",
+    "terms_notice": "By continuing, you agree to YallaCars Terms of Service & Privacy Policy",
+    "enter_phone_title": "Welcome to YallaCars",
+    "enter_phone_desc": "Sign in or create your account instantly with your mobile number",
+    "send_otp_btn": "Send Verification Code",
+    "otp_verification_title": "Verify Mobile Number",
+    "otp_sent_to": "Enter the 6-digit code sent to",
+    "edit_number": "Edit Number",
+    "verify_and_continue": "Verify & Enter",
+    "resend_code": "Resend Code",
+    "resend_code_in": "Resend in",
+    "sec": "sec",
+    "didnt_receive_code": "Didn't receive the code?",
+    "invalid_otp": "Please enter the full 6-digit verification code",
+    "or_login_with": "Or continue with",
+    "switch_to_email": "Sign in with Email & Password",
+    "switch_to_phone": "Sign in with Mobile Phone",
+    "auto_login_hint": "An account will be created automatically if your number is not registered yet"
+  },
+  "home": {
+    "greeting": "Welcome to YallaCars",
+    "search_hint": "Search cars, spare parts, workshops...",
+    "quick_services": "Quick Services",
+    "car_catalog": "Car Catalog & 3D",
+    "marketplaces": "Marketplaces",
+    "tow_truck_sos": "Emergency SOS Tow",
+    "business_hub": "Business Hub",
+    "ai_doctor": "AI Car Doctor",
+    "nearby_workshops": "Nearby Workshops"
+  },
+  "catalog": {
+    "title": "Car Catalog",
+    "view_3d": "Interactive 3D Viewer",
+    "deep_specs": "Deep Specifications",
+    "compare": "Compare"
+  },
+  "map": {
+    "title": "Services Map",
+    "workshops": "Workshops",
+    "gas_stations": "Fuel & EV Stations",
+    "spare_parts": "Spare Parts",
+    "locate_me": "My Location"
+  },
+  "marketplaces": {
+    "title": "Marketplaces",
+    "buy_sell": "Buy & Sell Cars",
+    "spare_parts": "Spare Parts",
+    "rental": "Car Rental",
+    "instructors": "Driving Instructors"
+  },
+  "tow_truck": {
+    "sos_title": "Emergency SOS Tow Truck",
+    "sos_subtitle": "Instant driver bidding & live GPS tracking",
+    "request_now": "Request Tow Truck Now",
+    "active_bids": "Live Bids",
+    "live_tracking": "Live Tracking"
+  },
+  "garage": {
+    "title": "My Smart Garage",
+    "car_health": "Car Health",
+    "reminders": "Maintenance & License Reminders",
+    "ai_doctor": "AI Car Doctor",
+    "smart_tools": "Smart Tools"
+  },
+  "requests": {
+    "title": "Bookings & SOS",
+    "bookings": "Bookings",
+    "sos_history": "SOS Requests"
+  },
+  "business_hub": {
+    "title": "Business Hub",
+    "branches": "Branches",
+    "staff_roles": "Staff & Roles",
+    "orders": "Incoming Orders"
+  },
+  "chat": {
+    "title": "Messages",
+    "type_message": "Type a message...",
+    "context_card": "Listing Context"
+  },
+  "profile": {
+    "title": "My Profile",
+    "language": "Language (العربية / English)",
+    "dark_mode": "Dark Mode",
+    "business_portal": "Merchant Business Hub",
+    "chats": "Realtime Messages"
+  },
+  "validation": {
+    "required": "This field is required",
+    "invalid_egypt_phone": "Enter a valid Egyptian mobile number (010/011/012/015)",
+    "invalid_egypt_plate": "Enter a valid Egyptian license plate",
+    "invalid_email": "Enter a valid email address",
+    "invalid_password": "Password must be at least 8 characters",
+    "passwords_do_not_match": "Passwords do not match"
+  }
+}
+
