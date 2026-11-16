@@ -77,6 +77,15 @@ void main() {
       expect(loaded.car.currentOdometer, 43500);
       expect(loaded.car.distanceUntilOilChange, 500);
     });
+
+    test('updateManualLocation updates current location in state', () async {
+      await cubit.loadHomeDashboard();
+      cubit.updateManualLocation('الجيزة، الشيخ زايد 📍');
+
+      final state = cubit.state as HomeLoaded;
+      expect(state.currentLocation, 'الجيزة، الشيخ زايد');
+      expect(state.isGpsLocation, isFalse);
+    });
   });
 
   group('Home Screen & Widgets Tests', () {
@@ -125,6 +134,41 @@ void main() {
       expect(find.byType(ServicesGrid), findsOneWidget);
       expect(find.text('صيانة وميكانيكا'), findsOneWidget);
       expect(find.text('قطع غيار أصلية'), findsOneWidget);
+    });
+
+    testWidgets('tapping location pill opens location picker bottom sheet',
+        (tester) async {
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: const Size(390, 844),
+          builder: (context, _) => MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: const Scaffold(
+              body: HomeScreen(),
+            ),
+          ),
+        ),
+      );
+
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+
+      // Tap location pill
+      final locationPill = find.textContaining('المعادي');
+      expect(locationPill, findsWidgets);
+      await tester.tap(locationPill.first);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      // Bottom sheet is visible
+      expect(find.text('اختر موقعك الحالي'), findsOneWidget);
+      expect(find.textContaining('GPS'), findsWidgets);
+      expect(find.text('القاهرة، التجمع الخامس'), findsOneWidget);
     });
   });
 }

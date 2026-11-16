@@ -49,6 +49,7 @@ dependencies:
   # Maps, Location, 3D Viewer & Media
   google_maps_flutter: ^2.10.1
   geolocator: ^13.0.2
+  geocoding: ^3.0.0
   model_viewer_plus: ^1.9.3
   image_picker: ^1.1.2
   permission_handler: ^11.4.0

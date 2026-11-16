@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/di/service_locator.dart';
 import '../../../../core/routes/route_names.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../cubit/home_cubit.dart';
@@ -21,7 +22,8 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => HomeCubit()..loadHomeDashboard(),
+      create: (_) => (sl.isRegistered<HomeCubit>() ? sl<HomeCubit>() : HomeCubit())
+        ..loadHomeDashboard(),
       child: const _HomeScreenContent(),
     );
   }
@@ -75,8 +77,31 @@ class _HomeScreenContent extends StatelessWidget {
                         userName: state.userName,
                         currentLocation: state.currentLocation,
                         unreadNotifications: state.unreadNotifications,
+                        isLocationLoading: state.isLocationLoading,
+                        isGpsLocation: state.isGpsLocation,
                         onNotificationTap: () =>
                             context.push(RouteNames.chatList),
+                        onDetectGpsLocation: () async {
+                          final result =
+                              await context.read<HomeCubit>().detectGpsLocation();
+                          if (result != null &&
+                              result.errorMessage != null &&
+                              context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  result.errorMessage!,
+                                  style: const TextStyle(fontFamily: 'Cairo'),
+                                ),
+                                backgroundColor: AppColors.emergencyRed,
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                          }
+                        },
+                        onLocationSelected: (loc) {
+                          context.read<HomeCubit>().updateManualLocation(loc);
+                        },
                       ),
 
                       // 2. Active Car Card (License Plate, Odometer, Oil Health)

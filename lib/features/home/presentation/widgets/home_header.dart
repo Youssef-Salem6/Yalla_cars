@@ -12,6 +12,10 @@ class HomeHeader extends StatelessWidget {
   final String currentLocation;
   final int unreadNotifications;
   final VoidCallback? onNotificationTap;
+  final VoidCallback? onDetectGpsLocation;
+  final ValueChanged<String>? onLocationSelected;
+  final bool isLocationLoading;
+  final bool isGpsLocation;
 
   const HomeHeader({
     super.key,
@@ -19,6 +23,10 @@ class HomeHeader extends StatelessWidget {
     required this.currentLocation,
     this.unreadNotifications = 0,
     this.onNotificationTap,
+    this.onDetectGpsLocation,
+    this.onLocationSelected,
+    this.isLocationLoading = false,
+    this.isGpsLocation = false,
   });
 
   bool _isArabicLocale(BuildContext context) {
@@ -51,25 +59,34 @@ class HomeHeader extends StatelessWidget {
 
   void _showLocationPicker(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final locations = [
-      'القاهرة، المعادي 📍',
-      'القاهرة، التجمع الخامس 📍',
-      'القاهرة، مدينة نصر 📍',
-      'الجيزة، الشيخ زايد 📍',
-      'الجيزة، الدقي 📍',
-      'الإسكندرية، سموحة 📍',
+    final popularLocations = [
+      'القاهرة، المعادي',
+      'القاهرة، التجمع الخامس',
+      'القاهرة، مدينة نصر',
+      'القاهرة، مصر الجديدة',
+      'القاهرة، الزمالك',
+      'الجيزة، الشيخ زايد',
+      'الجيزة، 6 أكتوبر',
+      'الجيزة، الدقي والمهندسين',
+      'الإسكندرية، سموحة',
     ];
 
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       backgroundColor: isDark ? AppColors.darkCard : AppColors.backgroundWhite,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
       ),
-      builder: (context) {
+      builder: (bottomSheetContext) {
         return SafeArea(
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+            padding: EdgeInsets.only(
+              left: 20.w,
+              right: 20.w,
+              top: 16.h,
+              bottom: MediaQuery.of(bottomSheetContext).viewInsets.bottom + 16.h,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -89,22 +106,159 @@ class HomeHeader extends StatelessWidget {
                   'اختر موقعك الحالي',
                   style: AppTextStyles.titleLarge.copyWith(
                     fontWeight: FontWeight.bold,
+                    color: isDark
+                        ? AppColors.textPrimaryDark
+                        : AppColors.textPrimaryLight,
                   ),
                 ),
-                SizedBox(height: 12.h),
-                ...locations.map(
-                  (loc) => ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(
-                      Icons.location_on_rounded,
-                      color: AppColors.accentGold,
+                SizedBox(height: 4.h),
+                Text(
+                  'يتم تحديد موقعك لإظهار أقرب ورش الصيانة، محطات الوقود، وونش الإنقاذ',
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: isDark
+                        ? AppColors.textSecondaryDark
+                        : AppColors.textSecondaryLight,
+                  ),
+                ),
+                SizedBox(height: 16.h),
+
+                // GPS Auto-detect Action Card
+                Material(
+                  color: isDark ? AppColors.darkSurface : AppColors.surfaceGrey,
+                  borderRadius: BorderRadius.circular(12.r),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12.r),
+                    onTap: () {
+                      Navigator.pop(bottomSheetContext);
+                      onDetectGpsLocation?.call();
+                    },
+                    child: Container(
+                      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12.r),
+                        border: Border.all(
+                          color: AppColors.accentGold.withValues(alpha: 0.5),
+                          width: 1.2,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: EdgeInsets.all(8.w),
+                            decoration: BoxDecoration(
+                              color: AppColors.accentGold.withValues(alpha: 0.15),
+                              shape: BoxShape.circle,
+                            ),
+                            child: isLocationLoading
+                                ? SizedBox(
+                                    width: 20.w,
+                                    height: 20.w,
+                                    child: const CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: AppColors.accentGold,
+                                    ),
+                                  )
+                                : Icon(
+                                    Icons.my_location_rounded,
+                                    color: AppColors.accentGold,
+                                    size: 20.sp,
+                                  ),
+                          ),
+                          SizedBox(width: 12.w),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'تحديد موقعي بدقة عبر الـ GPS 📍',
+                                  style: AppTextStyles.titleMedium.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14.sp,
+                                    color: isDark
+                                        ? AppColors.textPrimaryDark
+                                        : AppColors.textPrimaryLight,
+                                  ),
+                                ),
+                                SizedBox(height: 2.h),
+                                Text(
+                                  'تحديث تلقائي للمنطقة الحالية عبر الأقمار الصناعية',
+                                  style: AppTextStyles.bodySmall.copyWith(
+                                    fontSize: 11.sp,
+                                    color: AppColors.accentGold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            size: 14.sp,
+                            color: AppColors.accentGold,
+                          ),
+                        ],
+                      ),
                     ),
-                    title: Text(loc, style: AppTextStyles.bodyLarge),
-                    trailing: loc == '$currentLocation 📍'
-                        ? const Icon(Icons.check_circle_rounded,
-                            color: AppColors.accentGold)
-                        : null,
-                    onTap: () => Navigator.pop(context),
+                  ),
+                ),
+                SizedBox(height: 16.h),
+
+                Text(
+                  'أو اختر المنطقة يدوياً:',
+                  style: AppTextStyles.bodySmall.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: isDark
+                        ? AppColors.textSecondaryDark
+                        : AppColors.textSecondaryLight,
+                  ),
+                ),
+                SizedBox(height: 8.h),
+
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: 220.h),
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    physics: const BouncingScrollPhysics(),
+                    itemCount: popularLocations.length,
+                    separatorBuilder: (context, index) => Divider(
+                      height: 1,
+                      color: isDark ? AppColors.borderDark : AppColors.borderLight,
+                    ),
+                    itemBuilder: (context, index) {
+                      final loc = popularLocations[index];
+                      final isSelected = currentLocation.trim() == loc.trim();
+                      return ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.symmetric(horizontal: 4.w),
+                        leading: Icon(
+                          Icons.location_city_rounded,
+                          size: 18.sp,
+                          color: isSelected
+                              ? AppColors.accentGold
+                              : (isDark
+                                  ? AppColors.textSecondaryDark
+                                  : AppColors.textSecondaryLight),
+                        ),
+                        title: Text(
+                          loc,
+                          style: AppTextStyles.bodyMedium.copyWith(
+                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                            color: isSelected
+                                ? AppColors.accentGold
+                                : (isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight),
+                          ),
+                        ),
+                        trailing: isSelected
+                            ? const Icon(
+                                Icons.check_circle_rounded,
+                                color: AppColors.accentGold,
+                              )
+                            : null,
+                        onTap: () {
+                          Navigator.pop(bottomSheetContext);
+                          onLocationSelected?.call(loc);
+                        },
+                      );
+                    },
                   ),
                 ),
               ],
@@ -176,23 +330,38 @@ class HomeHeader extends StatelessWidget {
                           : AppColors.surfaceGrey,
                       borderRadius: BorderRadius.circular(8.r),
                       border: Border.all(
-                        color: isDark
-                            ? AppColors.borderDark
-                            : AppColors.borderLight,
+                        color: isGpsLocation
+                            ? AppColors.accentGold.withValues(alpha: 0.8)
+                            : (isDark ? AppColors.borderDark : AppColors.borderLight),
                       ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          Icons.location_on_rounded,
-                          size: 13.sp,
-                          color: AppColors.accentGold,
-                        ),
+                        if (isLocationLoading)
+                          Padding(
+                            padding: EdgeInsets.only(left: 4.w),
+                            child: SizedBox(
+                              width: 12.w,
+                              height: 12.w,
+                              child: const CircularProgressIndicator(
+                                strokeWidth: 1.5,
+                                color: AppColors.accentGold,
+                              ),
+                            ),
+                          )
+                        else
+                          Icon(
+                            isGpsLocation
+                                ? Icons.my_location_rounded
+                                : Icons.location_on_rounded,
+                            size: 13.sp,
+                            color: AppColors.accentGold,
+                          ),
                         SizedBox(width: 4.w),
                         Flexible(
                           child: Text(
-                            currentLocation,
+                            isLocationLoading ? 'جاري تحديد موقعك...' : currentLocation,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.bodySmall.copyWith(

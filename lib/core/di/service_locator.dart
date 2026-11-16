@@ -45,6 +45,7 @@ import '../../features/tow_truck/domain/usecases/create_sos_request_usecase.dart
 import '../../features/tow_truck/presentation/cubit/tow_truck_cubit.dart';
 import '../network/dio_client.dart';
 import '../network/network_info.dart';
+import '../services/location_service.dart';
 import '../services/notification_audio_service.dart';
 import '../theme/theme_cubit.dart';
 
@@ -69,6 +70,9 @@ Future<void> initServiceLocator({SharedPreferences? sharedPreferences}) async {
   );
   sl.registerLazySingleton<NotificationAudioService>(
     () => NotificationAudioService(),
+  );
+  sl.registerLazySingleton<LocationService>(
+    () => LocationService(sl<SharedPreferences>()),
   );
   sl.registerLazySingleton<ThemeCubit>(() => ThemeCubit(sl()));
 
@@ -231,6 +235,6 @@ void _registerMyGarage() {
 }
 
 void _registerHome() {
-  sl.registerFactory(() => HomeCubit());
+  sl.registerFactory(() => HomeCubit(locationService: sl<LocationService>()));
 }
 
