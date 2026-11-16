@@ -12,8 +12,7 @@ class HomeHeader extends StatelessWidget {
   final String currentLocation;
   final int unreadNotifications;
   final VoidCallback? onNotificationTap;
-  final VoidCallback? onDetectGpsLocation;
-  final ValueChanged<String>? onLocationSelected;
+  final VoidCallback? onLocationTap;
   final bool isLocationLoading;
   final bool isGpsLocation;
 
@@ -23,8 +22,7 @@ class HomeHeader extends StatelessWidget {
     required this.currentLocation,
     this.unreadNotifications = 0,
     this.onNotificationTap,
-    this.onDetectGpsLocation,
-    this.onLocationSelected,
+    this.onLocationTap,
     this.isLocationLoading = false,
     this.isGpsLocation = false,
   });
@@ -55,218 +53,6 @@ class HomeHeader extends StatelessWidget {
     if (sl.isRegistered<DioClient>()) {
       sl<DioClient>().updateLocale(nextLocale.languageCode);
     }
-  }
-
-  void _showLocationPicker(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final popularLocations = [
-      'القاهرة، المعادي',
-      'القاهرة، التجمع الخامس',
-      'القاهرة، مدينة نصر',
-      'القاهرة، مصر الجديدة',
-      'القاهرة، الزمالك',
-      'الجيزة، الشيخ زايد',
-      'الجيزة، 6 أكتوبر',
-      'الجيزة، الدقي والمهندسين',
-      'الإسكندرية، سموحة',
-    ];
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: isDark ? AppColors.darkCard : AppColors.backgroundWhite,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
-      ),
-      builder: (bottomSheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: EdgeInsets.only(
-              left: 20.w,
-              right: 20.w,
-              top: 16.h,
-              bottom: MediaQuery.of(bottomSheetContext).viewInsets.bottom + 16.h,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40.w,
-                    height: 4.h,
-                    decoration: BoxDecoration(
-                      color: isDark ? AppColors.borderDark : AppColors.borderLight,
-                      borderRadius: BorderRadius.circular(2.r),
-                    ),
-                  ),
-                ),
-                SizedBox(height: 16.h),
-                Text(
-                  'اختر موقعك الحالي',
-                  style: AppTextStyles.titleLarge.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: isDark
-                        ? AppColors.textPrimaryDark
-                        : AppColors.textPrimaryLight,
-                  ),
-                ),
-                SizedBox(height: 4.h),
-                Text(
-                  'يتم تحديد موقعك لإظهار أقرب ورش الصيانة، محطات الوقود، وونش الإنقاذ',
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: isDark
-                        ? AppColors.textSecondaryDark
-                        : AppColors.textSecondaryLight,
-                  ),
-                ),
-                SizedBox(height: 16.h),
-
-                // GPS Auto-detect Action Card
-                Material(
-                  color: isDark ? AppColors.darkSurface : AppColors.surfaceGrey,
-                  borderRadius: BorderRadius.circular(12.r),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(12.r),
-                    onTap: () {
-                      Navigator.pop(bottomSheetContext);
-                      onDetectGpsLocation?.call();
-                    },
-                    child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12.r),
-                        border: Border.all(
-                          color: AppColors.accentGold.withValues(alpha: 0.5),
-                          width: 1.2,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: EdgeInsets.all(8.w),
-                            decoration: BoxDecoration(
-                              color: AppColors.accentGold.withValues(alpha: 0.15),
-                              shape: BoxShape.circle,
-                            ),
-                            child: isLocationLoading
-                                ? SizedBox(
-                                    width: 20.w,
-                                    height: 20.w,
-                                    child: const CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: AppColors.accentGold,
-                                    ),
-                                  )
-                                : Icon(
-                                    Icons.my_location_rounded,
-                                    color: AppColors.accentGold,
-                                    size: 20.sp,
-                                  ),
-                          ),
-                          SizedBox(width: 12.w),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'تحديد موقعي بدقة عبر الـ GPS 📍',
-                                  style: AppTextStyles.titleMedium.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 14.sp,
-                                    color: isDark
-                                        ? AppColors.textPrimaryDark
-                                        : AppColors.textPrimaryLight,
-                                  ),
-                                ),
-                                SizedBox(height: 2.h),
-                                Text(
-                                  'تحديث تلقائي للمنطقة الحالية عبر الأقمار الصناعية',
-                                  style: AppTextStyles.bodySmall.copyWith(
-                                    fontSize: 11.sp,
-                                    color: AppColors.accentGold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Icon(
-                            Icons.arrow_forward_ios_rounded,
-                            size: 14.sp,
-                            color: AppColors.accentGold,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(height: 16.h),
-
-                Text(
-                  'أو اختر المنطقة يدوياً:',
-                  style: AppTextStyles.bodySmall.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: isDark
-                        ? AppColors.textSecondaryDark
-                        : AppColors.textSecondaryLight,
-                  ),
-                ),
-                SizedBox(height: 8.h),
-
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: 220.h),
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    physics: const BouncingScrollPhysics(),
-                    itemCount: popularLocations.length,
-                    separatorBuilder: (context, index) => Divider(
-                      height: 1,
-                      color: isDark ? AppColors.borderDark : AppColors.borderLight,
-                    ),
-                    itemBuilder: (context, index) {
-                      final loc = popularLocations[index];
-                      final isSelected = currentLocation.trim() == loc.trim();
-                      return ListTile(
-                        dense: true,
-                        contentPadding: EdgeInsets.symmetric(horizontal: 4.w),
-                        leading: Icon(
-                          Icons.location_city_rounded,
-                          size: 18.sp,
-                          color: isSelected
-                              ? AppColors.accentGold
-                              : (isDark
-                                  ? AppColors.textSecondaryDark
-                                  : AppColors.textSecondaryLight),
-                        ),
-                        title: Text(
-                          loc,
-                          style: AppTextStyles.bodyMedium.copyWith(
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                            color: isSelected
-                                ? AppColors.accentGold
-                                : (isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight),
-                          ),
-                        ),
-                        trailing: isSelected
-                            ? const Icon(
-                                Icons.check_circle_rounded,
-                                color: AppColors.accentGold,
-                              )
-                            : null,
-                        onTap: () {
-                          Navigator.pop(bottomSheetContext);
-                          onLocationSelected?.call(loc);
-                        },
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
   }
 
   @override
@@ -317,12 +103,14 @@ class HomeHeader extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 3.h),
+
+                // Location Pill (Automatic GPS detection - No options or dropdown)
                 GestureDetector(
-                  onTap: () => _showLocationPicker(context),
+                  onTap: onLocationTap,
                   child: Container(
                     padding: EdgeInsets.symmetric(
                       horizontal: 8.w,
-                      vertical: 2.h,
+                      vertical: 3.h,
                     ),
                     decoration: BoxDecoration(
                       color: isDark
@@ -342,8 +130,8 @@ class HomeHeader extends StatelessWidget {
                           Padding(
                             padding: EdgeInsets.only(left: 4.w),
                             child: SizedBox(
-                              width: 12.w,
-                              height: 12.w,
+                              width: 11.w,
+                              height: 11.w,
                               child: const CircularProgressIndicator(
                                 strokeWidth: 1.5,
                                 color: AppColors.accentGold,
@@ -361,7 +149,9 @@ class HomeHeader extends StatelessWidget {
                         SizedBox(width: 4.w),
                         Flexible(
                           child: Text(
-                            isLocationLoading ? 'جاري تحديد موقعك...' : currentLocation,
+                            isLocationLoading
+                                ? 'جاري تحديد موقعك...'
+                                : currentLocation,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.bodySmall.copyWith(
@@ -372,12 +162,6 @@ class HomeHeader extends StatelessWidget {
                                   : AppColors.textSecondaryLight,
                             ),
                           ),
-                        ),
-                        SizedBox(width: 2.w),
-                        Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          size: 14.sp,
-                          color: AppColors.accentGold,
                         ),
                       ],
                     ),

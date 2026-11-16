@@ -136,7 +136,7 @@ void main() {
       expect(find.text('قطع غيار أصلية'), findsOneWidget);
     });
 
-    testWidgets('tapping location pill opens location picker bottom sheet',
+    testWidgets('location pill renders clean detected location without dropdown arrow or picker options',
         (tester) async {
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
@@ -158,17 +158,14 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
 
-      // Tap location pill
-      final locationPill = find.textContaining('المعادي');
-      expect(locationPill, findsWidgets);
-      await tester.tap(locationPill.first);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      // Location pill shows current detected location
+      expect(find.textContaining('المعادي'), findsWidgets);
 
-      // Bottom sheet is visible
-      expect(find.text('اختر موقعك الحالي'), findsOneWidget);
-      expect(find.textContaining('GPS'), findsWidgets);
-      expect(find.text('القاهرة، التجمع الخامس'), findsOneWidget);
+      // Verify no dropdown icon is present
+      expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsNothing);
+
+      // Verify no picker bottom sheet is opened
+      expect(find.text('اختر موقعك الحالي'), findsNothing);
     });
   });
 }

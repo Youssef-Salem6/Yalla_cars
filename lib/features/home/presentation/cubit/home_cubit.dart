@@ -17,7 +17,7 @@ class HomeCubit extends Cubit<HomeState> {
     return null;
   }
 
-  Future<void> loadHomeDashboard({bool autoDetectGpsIfPermitted = true}) async {
+  Future<void> loadHomeDashboard({bool autoFetchGps = true}) async {
     emit(const HomeLoading());
     try {
       final locService = _resolvedLocationService;
@@ -25,9 +25,7 @@ class HomeCubit extends Cubit<HomeState> {
       final cachedLat = locService?.getCachedLatitude();
       final cachedLng = locService?.getCachedLongitude();
 
-      // Fast retrieval
-      await Future<void>.delayed(const Duration(milliseconds: 250));
-
+      // Emit loaded state immediately with cached data for instant UI render
       emit(
         HomeLoaded(
           car: ActiveCarModel.sample(),
@@ -36,74 +34,50 @@ class HomeCubit extends Cubit<HomeState> {
           currentLocation: initialLocation,
           latitude: cachedLat,
           longitude: cachedLng,
+          isLocationLoading: autoFetchGps && locService != null,
         ),
       );
 
-      // If user has already granted location permission, refresh location smoothly in the background
-      if (autoDetectGpsIfPermitted && locService != null) {
-        final hasPerm = await locService.hasPermission();
-        if (hasPerm) {
-          _refreshLocationInBackground(locService);
-        }
+      // Automatically check permissions and fetch live GPS location right away
+      if (autoFetchGps && locService != null) {
+        await _fetchLiveGpsLocation(locService);
       }
     } catch (e) {
       emit(HomeError(e.toString()));
     }
   }
 
-  Future<void> _refreshLocationInBackground(LocationService locService) async {
+  Future<UserLocationResult?> _fetchLiveGpsLocation(LocationService locService) async {
     try {
       final result = await locService.determinePosition(isArabic: true);
-      if (result.latitude != null && !isClosed && state is HomeLoaded) {
+      if (!isClosed && state is HomeLoaded) {
         final current = state as HomeLoaded;
         emit(
           current.copyWith(
             currentLocation: result.readableAddress,
-            latitude: result.latitude,
-            longitude: result.longitude,
-            isGpsLocation: true,
-          ),
-        );
-      }
-    } catch (_) {}
-  }
-
-  Future<UserLocationResult?> detectGpsLocation({bool isArabic = true}) async {
-    final currentState = state;
-    if (currentState is! HomeLoaded) return null;
-
-    emit(currentState.copyWith(isLocationLoading: true));
-
-    final locService = _resolvedLocationService;
-    if (locService == null) {
-      emit(currentState.copyWith(isLocationLoading: false));
-      return null;
-    }
-
-    try {
-      final result = await locService.determinePosition(isArabic: isArabic);
-      if (!isClosed) {
-        emit(
-          currentState.copyWith(
-            currentLocation: result.readableAddress,
-            latitude: result.latitude,
-            longitude: result.longitude,
+            latitude: result.latitude ?? current.latitude,
+            longitude: result.longitude ?? current.longitude,
             isGpsLocation: result.isGpsSource,
             isLocationLoading: false,
           ),
         );
       }
       return result;
-    } catch (e) {
-      if (!isClosed) {
-        emit(currentState.copyWith(isLocationLoading: false));
+    } catch (_) {
+      if (!isClosed && state is HomeLoaded) {
+        emit((state as HomeLoaded).copyWith(isLocationLoading: false));
       }
-      return UserLocationResult(
-        readableAddress: currentState.currentLocation,
-        isGpsSource: false,
-        errorMessage: e.toString(),
-      );
+      return null;
     }
+  }
+
+  /// Manually re-checks permissions and refreshes live GPS location
+  Future<void> refreshLocation() async {
+    final locService = _resolvedLocationService;
+    if (locService == null || state is! HomeLoaded) return;
+
+    emit((state as HomeLoaded).copyWith(isLocationLoading: true));
+    await _fetchLiveGpsLocation(locService);
   }
 
   void updateManualLocation(String location) {

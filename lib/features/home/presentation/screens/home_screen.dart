@@ -81,27 +81,8 @@ class _HomeScreenContent extends StatelessWidget {
                         isGpsLocation: state.isGpsLocation,
                         onNotificationTap: () =>
                             context.push(RouteNames.chatList),
-                        onDetectGpsLocation: () async {
-                          final result =
-                              await context.read<HomeCubit>().detectGpsLocation();
-                          if (result != null &&
-                              result.errorMessage != null &&
-                              context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  result.errorMessage!,
-                                  style: const TextStyle(fontFamily: 'Cairo'),
-                                ),
-                                backgroundColor: AppColors.emergencyRed,
-                                behavior: SnackBarBehavior.floating,
-                              ),
-                            );
-                          }
-                        },
-                        onLocationSelected: (loc) {
-                          context.read<HomeCubit>().updateManualLocation(loc);
-                        },
+                        onLocationTap: () =>
+                            context.read<HomeCubit>().refreshLocation(),
                       ),
 
                       // 2. Active Car Card (License Plate, Odometer, Oil Health)

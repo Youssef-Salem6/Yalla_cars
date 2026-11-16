@@ -68,8 +68,9 @@ class LocationService {
     }
   }
 
-  /// Determines user live GPS position and performs reverse geocoding.
-  /// Falls back to cached or default location if GPS is disabled or denied.
+  /// Automatically requests permission if needed, then determines user live GPS position
+  /// and performs reverse geocoding to Arabic.
+  /// Falls back gracefully to cached/default location without throwing unhandled exceptions.
   Future<UserLocationResult> determinePosition({bool isArabic = true}) async {
     final fallbackAddress = getCachedAddress();
 
@@ -87,6 +88,7 @@ class LocationService {
 
       var permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
+        // Automatically ask user for permission if not yet granted
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
           return UserLocationResult(
@@ -109,62 +111,58 @@ class LocationService {
         );
       }
 
-      // High accuracy current position with 7s timeout
-      final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          timeLimit: Duration(seconds: 7),
-        ),
-      );
-
-      final address = await getAddressFromCoordinates(
-        position.latitude,
-        position.longitude,
-        isArabic: isArabic,
-      );
-
-      await saveLocation(
-        address,
-        latitude: position.latitude,
-        longitude: position.longitude,
-      );
-
-      return UserLocationResult(
-        latitude: position.latitude,
-        longitude: position.longitude,
-        readableAddress: address,
-        isGpsSource: true,
-      );
-    } catch (e) {
-      debugPrint('LocationService determinePosition error: $e');
-
-      // Attempt fallback to last known location
+      // Step 1: Check last known position for instant responsiveness
+      Position? position;
       try {
-        final lastPosition = await Geolocator.getLastKnownPosition();
-        if (lastPosition != null) {
-          final address = await getAddressFromCoordinates(
-            lastPosition.latitude,
-            lastPosition.longitude,
-            isArabic: isArabic,
+        position = await Geolocator.getLastKnownPosition();
+      } catch (e) {
+        debugPrint('getLastKnownPosition info: $e');
+      }
+
+      // Step 2: If no last known position, query current position with medium accuracy (fast & stable)
+      if (position == null) {
+        try {
+          position = await Geolocator.getCurrentPosition(
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.medium,
+              timeLimit: Duration(seconds: 4),
+            ),
           );
-          await saveLocation(
-            address,
-            latitude: lastPosition.latitude,
-            longitude: lastPosition.longitude,
-          );
-          return UserLocationResult(
-            latitude: lastPosition.latitude,
-            longitude: lastPosition.longitude,
-            readableAddress: address,
-            isGpsSource: true,
-          );
+        } catch (e) {
+          debugPrint('getCurrentPosition timeout or info: $e');
         }
-      } catch (_) {}
+      }
+
+      if (position != null) {
+        final address = await getAddressFromCoordinates(
+          position.latitude,
+          position.longitude,
+          isArabic: isArabic,
+        );
+
+        await saveLocation(
+          address,
+          latitude: position.latitude,
+          longitude: position.longitude,
+        );
+
+        return UserLocationResult(
+          latitude: position.latitude,
+          longitude: position.longitude,
+          readableAddress: address,
+          isGpsSource: true,
+        );
+      }
 
       return UserLocationResult(
         readableAddress: fallbackAddress,
         isGpsSource: false,
-        errorMessage: e.toString(),
+      );
+    } catch (e) {
+      debugPrint('LocationService determinePosition caught: $e');
+      return UserLocationResult(
+        readableAddress: fallbackAddress,
+        isGpsSource: false,
       );
     }
   }
