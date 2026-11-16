@@ -119,17 +119,20 @@ class LocationService {
         debugPrint('getLastKnownPosition info: $e');
       }
 
-      // Step 2: If no last known position, query current position with medium accuracy (fast & stable)
+      // Step 2: If no last known position, query current position with low/balanced accuracy (fastest fix)
       if (position == null) {
         try {
           position = await Geolocator.getCurrentPosition(
             locationSettings: const LocationSettings(
-              accuracy: LocationAccuracy.medium,
-              timeLimit: Duration(seconds: 4),
+              accuracy: LocationAccuracy.low,
+              timeLimit: Duration(seconds: 3),
             ),
           );
         } catch (e) {
-          debugPrint('getCurrentPosition timeout or info: $e');
+          debugPrint(
+            'LocationService: No GPS fix from simulator/device ($e). '
+            'Tip: In iOS Simulator, select Features > Location > Custom Location.',
+          );
         }
       }
 

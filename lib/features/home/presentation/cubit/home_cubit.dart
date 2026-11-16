@@ -38,9 +38,9 @@ class HomeCubit extends Cubit<HomeState> {
         ),
       );
 
-      // Automatically check permissions and fetch live GPS location right away
+      // Automatically check permissions and fetch live GPS location smoothly in the background
       if (autoFetchGps && locService != null) {
-        await _fetchLiveGpsLocation(locService);
+        _fetchLiveGpsLocation(locService);
       }
     } catch (e) {
       emit(HomeError(e.toString()));
