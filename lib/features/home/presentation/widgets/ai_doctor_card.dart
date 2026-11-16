@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/routes/route_names.dart';
 import '../../../../core/theme/text_styles.dart';
+import '../../../../core/utils/localization_extension.dart';
 
 class AiDoctorCard extends StatelessWidget {
   final VoidCallback? onCameraTap;
@@ -84,13 +85,17 @@ class AiDoctorCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Text(
-                          'دكتور الأعطال الذكي',
-                          style: AppTextStyles.titleMedium.copyWith(
-                            color: isDark
-                                ? AppColors.backgroundWhite
-                                : AppColors.textPrimaryLight,
-                            fontWeight: FontWeight.bold,
+                        Flexible(
+                          child: Text(
+                            'home.ai_doctor_title'.trOr('دكتور الأعطال الذكي'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.titleMedium.copyWith(
+                              color: isDark
+                                  ? AppColors.backgroundWhite
+                                  : AppColors.textPrimaryLight,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                         SizedBox(width: 6.w),
@@ -116,7 +121,7 @@ class AiDoctorCard extends StatelessWidget {
                     ),
                     SizedBox(height: 3.h),
                     Text(
-                      'سامع صوت غريب أو لمبة نورت؟ شخّص العطل فوراً',
+                      'home.ai_doctor_desc'.trOr('سامع صوت غريب أو لمبة نورت؟ شخّص العطل فوراً'),
                       style: AppTextStyles.bodySmall.copyWith(
                         color: isDark
                             ? AppColors.textSecondaryDark
@@ -164,7 +169,7 @@ class AiDoctorCard extends StatelessWidget {
                   },
                   icon: const Icon(Icons.camera_alt_rounded, size: 18),
                   label: Text(
-                    'تصوير العطل 📷',
+                    'home.ai_camera'.trOr('تصوير العطل 📷'),
                     style: AppTextStyles.bodySmall.copyWith(
                       color: isDark
                           ? AppColors.accentGold
@@ -205,7 +210,7 @@ class AiDoctorCard extends StatelessWidget {
                   },
                   icon: const Icon(Icons.mic_rounded, size: 18),
                   label: Text(
-                    'تسجيل الصوت 🎙️',
+                    'home.ai_voice'.trOr('تسجيل الصوت 🎙️'),
                     style: AppTextStyles.bodySmall.copyWith(
                       color: isDark
                           ? AppColors.successGreen

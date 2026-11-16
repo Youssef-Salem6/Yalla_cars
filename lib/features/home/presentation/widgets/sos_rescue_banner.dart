@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/routes/route_names.dart';
 import '../../../../core/theme/text_styles.dart';
+import '../../../../core/utils/localization_extension.dart';
 
 class SosRescueBanner extends StatefulWidget {
   final VoidCallback? onSosPressed;
@@ -102,7 +103,7 @@ class _SosRescueBannerState extends State<SosRescueBanner>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'عطلان على الطريق؟ اطلب ونش إنقاذ فوري 🚨',
+                      'home.sos_headline'.trOr('عطلان على الطريق؟ اطلب ونش إنقاذ فوري 🚨'),
                       style: AppTextStyles.titleMedium.copyWith(
                         color: isDark
                             ? AppColors.backgroundWhite
@@ -112,7 +113,7 @@ class _SosRescueBannerState extends State<SosRescueBanner>
                     ),
                     SizedBox(height: 3.h),
                     Text(
-                      'أقرب ونش يصلك خلال دقائق مع تتبع مباشر وعروض أسعار فورية',
+                      'home.sos_subheadline'.trOr('أقرب ونش يصلك خلال دقائق مع تتبع مباشر وعروض أسعار فورية'),
                       style: AppTextStyles.bodySmall.copyWith(
                         color: isDark
                             ? AppColors.textSecondaryDark
@@ -156,7 +157,7 @@ class _SosRescueBannerState extends State<SosRescueBanner>
                 children: [
                   Flexible(
                     child: Text(
-                      'طلب ونش الآن (SOS) ⚡',
+                      'home.sos_button'.trOr('طلب ونش الآن (SOS) ⚡'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.labelLarge.copyWith(

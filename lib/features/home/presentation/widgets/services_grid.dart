@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/routes/route_names.dart';
 import '../../../../core/theme/text_styles.dart';
+import '../../../../core/utils/localization_extension.dart';
 
 class ServiceItemData {
   final String title;
@@ -32,53 +33,65 @@ class ServicesGrid extends StatelessWidget {
     this.onServiceTap,
   });
 
-  static const List<ServiceItemData> services = [
+  List<ServiceItemData> _getServices(BuildContext context) => [
     ServiceItemData(
-      title: 'صيانة وميكانيكا',
-      subtitle: 'أفضل الورش المعتمدة',
+      title: 'home.service_maintenance'.trOr('صيانة وميكانيكا'),
+      subtitle: (Localizations.maybeLocaleOf(context)?.languageCode ?? 'ar') == 'ar'
+          ? 'أفضل الورش المعتمدة'
+          : 'Certified Workshops',
       icon: Icons.build_circle_rounded,
       iconColor: AppColors.accentGold,
-      bgTint: Color(0x1FF5B400),
+      bgTint: const Color(0x1FF5B400),
       routePath: RouteNames.map,
     ),
     ServiceItemData(
-      title: 'إطارات وبطاريات',
-      subtitle: 'تغيير فوري عند بيتك',
+      title: 'home.service_tires'.trOr('إطارات وبطاريات'),
+      subtitle: (Localizations.maybeLocaleOf(context)?.languageCode ?? 'ar') == 'ar'
+          ? 'تغيير فوري عند بيتك'
+          : 'At Home Replacement',
       icon: Icons.tire_repair_rounded,
-      iconColor: Color(0xFF3B82F6),
-      bgTint: Color(0x1F3B82F6),
+      iconColor: const Color(0xFF3B82F6),
+      bgTint: const Color(0x1F3B82F6),
       routePath: RouteNames.marketplaces,
     ),
     ServiceItemData(
-      title: 'قطع غيار أصلية',
-      subtitle: 'جديد واستيراد بالضمان',
+      title: 'home.service_parts'.trOr('قطع غيار أصلية'),
+      subtitle: (Localizations.maybeLocaleOf(context)?.languageCode ?? 'ar') == 'ar'
+          ? 'جديد واستيراد بالضمان'
+          : 'New & Genuine Parts',
       icon: Icons.settings_suggest_rounded,
-      iconColor: Color(0xFF10B981),
-      bgTint: Color(0x1F10B981),
+      iconColor: const Color(0xFF10B981),
+      bgTint: const Color(0x1F10B981),
       routePath: RouteNames.marketplaces,
     ),
     ServiceItemData(
-      title: 'بنزينات ومغاسل',
-      subtitle: 'أقرب محطة غاز وبنزين',
+      title: 'home.service_petrol'.trOr('بنزينات ومغاسل'),
+      subtitle: (Localizations.maybeLocaleOf(context)?.languageCode ?? 'ar') == 'ar'
+          ? 'أقرب محطة غاز وبنزين'
+          : 'Fuel & EV Stations',
       icon: Icons.local_gas_station_rounded,
-      iconColor: Color(0xFFF97316),
-      bgTint: Color(0x1FF97316),
+      iconColor: const Color(0xFFF97316),
+      bgTint: const Color(0x1FF97316),
       routePath: RouteNames.map,
     ),
     ServiceItemData(
-      title: 'بيع وشراء سيارات',
-      subtitle: 'سوق السيارات والـ 3D',
+      title: 'home.service_buy_sell'.trOr('بيع وشراء سيارات'),
+      subtitle: (Localizations.maybeLocaleOf(context)?.languageCode ?? 'ar') == 'ar'
+          ? 'سوق السيارات والـ 3D'
+          : 'Car Market & 3D',
       icon: Icons.directions_car_filled_rounded,
       iconColor: AppColors.accentGold,
-      bgTint: Color(0x1FF5B400),
+      bgTint: const Color(0x1FF5B400),
       routePath: RouteNames.carCatalog,
     ),
     ServiceItemData(
-      title: 'تعليم قيادة وتأجير',
-      subtitle: 'مدربون ومدارس معتمدة',
+      title: 'home.service_driving'.trOr('تعليم قيادة وتأجير'),
+      subtitle: (Localizations.maybeLocaleOf(context)?.languageCode ?? 'ar') == 'ar'
+          ? 'مدربون ومدارس معتمدة'
+          : 'Instructors & Rental',
       icon: Icons.school_rounded,
-      iconColor: Color(0xFF8B5CF6),
-      bgTint: Color(0x1F8B5CF6),
+      iconColor: const Color(0xFF8B5CF6),
+      bgTint: const Color(0x1F8B5CF6),
       routePath: RouteNames.marketplaces,
     ),
   ];
@@ -86,6 +99,7 @@ class ServicesGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final services = _getServices(context);
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
@@ -96,7 +110,7 @@ class ServicesGrid extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'الخدمات السريعة',
+                'home.quick_services'.trOr('الخدمات السريعة'),
                 style: AppTextStyles.titleMedium.copyWith(
                   fontWeight: FontWeight.bold,
                   color: isDark
@@ -107,7 +121,7 @@ class ServicesGrid extends StatelessWidget {
               SizedBox(width: 8.w),
               Flexible(
                 child: Text(
-                  'كل ما تحتاجه سيارتك',
+                  'home.quick_services_subtitle'.trOr('كل ما تحتاجه سيارتك'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.bodySmall.copyWith(

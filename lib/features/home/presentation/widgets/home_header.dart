@@ -6,6 +6,7 @@ import '../../../../core/di/service_locator.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/services/notification_audio_service.dart';
 import '../../../../core/theme/text_styles.dart';
+import '../../../../core/utils/localization_extension.dart';
 
 class HomeHeader extends StatelessWidget {
   final String userName;
@@ -92,7 +93,7 @@ class HomeHeader extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'أهلاً، يا $userName 👋',
+                  'home.hello_user'.trOr('أهلاً، يا {} 👋', args: [userName]),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.titleMedium.copyWith(
@@ -150,7 +151,7 @@ class HomeHeader extends StatelessWidget {
                         Flexible(
                           child: Text(
                             isLocationLoading
-                                ? 'جاري تحديد موقعك...'
+                                ? 'home.locating'.trOr('جاري تحديد موقعك...')
                                 : currentLocation,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/app_colors.dart';
 import '../theme/text_styles.dart';
+import '../utils/localization_extension.dart';
 
 class MainNavBarItem {
   final String label;
@@ -26,29 +27,29 @@ class MainNavBar extends StatelessWidget {
     required this.onTabSelected,
   });
 
-  static const List<MainNavBarItem> items = [
+  List<MainNavBarItem> _getItems() => [
     MainNavBarItem(
-      label: 'الرئيسية',
+      label: 'tabs.home'.trOr('الرئيسية'),
       icon: Icons.home_outlined,
       activeIcon: Icons.home_rounded,
     ),
     MainNavBarItem(
-      label: 'الخريطة',
+      label: 'tabs.map'.trOr('الخريطة'),
       icon: Icons.map_outlined,
       activeIcon: Icons.map_rounded,
     ),
     MainNavBarItem(
-      label: 'جراجي',
+      label: 'tabs.garage'.trOr('جراجي'),
       icon: Icons.garage_outlined,
       activeIcon: Icons.directions_car_filled_rounded,
     ),
     MainNavBarItem(
-      label: 'طلباتي',
+      label: 'tabs.requests'.trOr('طلباتي'),
       icon: Icons.assignment_outlined,
       activeIcon: Icons.assignment_rounded,
     ),
     MainNavBarItem(
-      label: 'حسابي',
+      label: 'tabs.profile'.trOr('حسابي'),
       icon: Icons.person_outline_rounded,
       activeIcon: Icons.person_rounded,
     ),
@@ -57,6 +58,7 @@ class MainNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final items = _getItems();
 
     return Container(
       decoration: BoxDecoration(

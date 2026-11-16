@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/routes/route_names.dart';
 import '../../../../core/theme/text_styles.dart';
+import '../../../../core/utils/localization_extension.dart';
 
 class QuickToolItem {
   final String title;
@@ -302,25 +303,25 @@ class QuickToolsStrip extends StatelessWidget {
 
     final tools = [
       QuickToolItem(
-        title: 'أين ركنت سيارتي',
+        title: 'home.tool_parking'.trOr('أين ركنت سيارتي'),
         icon: '🅿️',
-        subtitle: 'المعادي، القاهرة',
+        subtitle: 'home.tool_parking_desc'.trOr('المعادي، القاهرة'),
         onTap: () => _showParkingFinder(context),
       ),
       QuickToolItem(
-        title: 'أسعار البنزين اليوم',
+        title: 'home.tool_fuel'.trOr('أسعار البنزين اليوم'),
         icon: '⛽',
         subtitle: '92: 15.25 ج.م',
         onTap: () => _showFuelPrices(context),
       ),
       QuickToolItem(
-        title: 'حاسبة الكاوتش',
+        title: 'home.tool_tires'.trOr('حاسبة الكاوتش'),
         icon: '🛞',
         subtitle: '32 PSI موصى به',
         onTap: () => _showTireCalculator(context),
       ),
       QuickToolItem(
-        title: 'مقارنة سيارات',
+        title: 'home.tool_compare'.trOr('مقارنة سيارات'),
         icon: '⚖️',
         subtitle: 'مواصفات وأسعار',
         onTap: () => context.push(RouteNames.carCatalog),
@@ -338,7 +339,7 @@ class QuickToolsStrip extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'أدوات سريعة للسائق',
+                  'home.quick_tools_title'.trOr('أدوات سريعة للسائق'),
                   style: AppTextStyles.titleMedium.copyWith(
                     fontWeight: FontWeight.bold,
                     color: isDark

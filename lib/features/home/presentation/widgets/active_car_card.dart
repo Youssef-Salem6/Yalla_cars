@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/theme/text_styles.dart';
+import '../../../../core/utils/localization_extension.dart';
 import '../../data/models/active_car_model.dart';
 
 class ActiveCarCard extends StatelessWidget {
@@ -218,7 +219,7 @@ class ActiveCarCard extends StatelessWidget {
                           ),
                           SizedBox(width: 6.w),
                           Text(
-                            'سيارتك النشطة',
+                            'home.active_car_title'.trOr('سيارتك النشطة'),
                             style: AppTextStyles.bodySmall.copyWith(
                               color: AppColors.accentGold,
                               fontWeight: FontWeight.bold,
@@ -239,7 +240,7 @@ class ActiveCarCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'موديل سنة ${car.year}',
+                        'home.year_model'.trOr('موديل سنة {}', args: [car.year.toString()]),
                         style: AppTextStyles.bodySmall.copyWith(
                           color: isDark
                               ? AppColors.textSecondaryDark
@@ -284,7 +285,7 @@ class ActiveCarCard extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'العداد الحالي',
+                                'home.current_odometer'.trOr('العداد الحالي'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTextStyles.bodySmall.copyWith(
@@ -293,7 +294,7 @@ class ActiveCarCard extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                '${car.currentOdometer.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')} كم',
+                                '${car.currentOdometer.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')} ${'common.km'.trOr('كم')}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTextStyles.titleMedium.copyWith(
@@ -330,7 +331,7 @@ class ActiveCarCard extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            'تحديث العداد',
+                            'home.update_odometer'.trOr('تحديث العداد'),
                             style: AppTextStyles.bodySmall.copyWith(
                               color: isDark
                                   ? AppColors.accentGold
@@ -376,7 +377,7 @@ class ActiveCarCard extends StatelessWidget {
                       SizedBox(width: 6.w),
                       Flexible(
                         child: Text(
-                          'صحة الزيت والخدمة القادمة',
+                          'home.oil_health_title'.trOr('صحة الزيت والخدمة القادمة'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.bodySmall.copyWith(
@@ -392,7 +393,7 @@ class ActiveCarCard extends StatelessWidget {
                 ),
                 SizedBox(width: 8.w),
                 Text(
-                  '${(healthPercent * 100).toInt()}% (${car.oilHealthStatusLabel})',
+                  '${(healthPercent * 100).toInt()}% (${(Localizations.maybeLocaleOf(context)?.languageCode ?? 'ar') == 'ar' ? car.oilHealthStatusLabel : (healthPercent >= 0.75 ? 'home.oil_status_excellent'.trOr('ممتاز') : 'home.oil_status_good'.trOr('جيد'))})',
                   style: AppTextStyles.bodySmall.copyWith(
                     color: isGoodHealth
                         ? (isDark
@@ -428,7 +429,7 @@ class ActiveCarCard extends StatelessWidget {
               children: [
                 Flexible(
                   child: Text(
-                    'بعد ${car.distanceUntilOilChange} كم',
+                    'home.after_km'.trOr('بعد {} كم', args: [car.distanceUntilOilChange.toString()]),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.bodySmall.copyWith(
@@ -441,7 +442,7 @@ class ActiveCarCard extends StatelessWidget {
                 SizedBox(width: 8.w),
                 Flexible(
                   child: Text(
-                    'الصيانة عند: ${car.nextOilOdometer} كم',
+                    'home.maintenance_at'.trOr('الصيانة عند: {} كم', args: [car.nextOilOdometer.toString()]),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.bodySmall.copyWith(
