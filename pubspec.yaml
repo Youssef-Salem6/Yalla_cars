@@ -73,5 +73,6 @@ flutter:
     - assets/images/
     - assets/icons/
     - assets/svg/
+    - assets/logos/
     - assets/3d/
     - assets/sounds/

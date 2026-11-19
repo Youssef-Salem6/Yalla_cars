@@ -6,12 +6,19 @@ abstract final class AppAssets {
   static const String _images = 'assets/images';
   static const String _icons = 'assets/icons';
   static const String _svg = 'assets/svg';
+  static const String _logos = 'assets/logos';
   static const String _models3d = 'assets/3d';
   static const String _sounds = 'assets/sounds';
 
-  // Images
+  // Images & Logos
   static const String logo = '$_images/yalla_cars_logo.png';
   static const String placeholderCar = '$_images/car_placeholder.png';
+
+  /// Logo for Light Mode (Dark Navy letters for light background)
+  static const String logoDarkForLightMode = '$_logos/Dark-logo.svg';
+
+  /// Logo for Dark Mode (White letters for dark background)
+  static const String logoLightForDarkMode = '$_logos/Light-logo.svg';
 
   // Icons & SVGs
   static const String iconTowTruck = '$_svg/tow_truck.svg';

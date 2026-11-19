@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/network/dio_client.dart';
@@ -322,38 +324,21 @@ class _YallaCarsLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Image.asset(
-      'assets/images/yallacars_logo_phone.png',
-      height: 28.h,
+    // The user's specification:
+    // Dark-logo.svg (Dark Navy text) is used on Light background (Light Mode)
+    // Light-logo.svg (White text) is used on Dark background (Dark Mode)
+    final logoAsset = isDark
+        ? AppAssets.logoLightForDarkMode
+        : AppAssets.logoDarkForLightMode;
+
+    return SvgPicture.asset(
+      logoAsset,
+      height: 26.h,
       fit: BoxFit.contain,
-      errorBuilder: (context, error, stackTrace) {
-        // Pixel-perfect vector/text fallback
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Yalla',
-              style: TextStyle(
-                fontFamily: 'Cairo',
-                color: AppColors.accentGold,
-                fontSize: 20.sp,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -0.5,
-              ),
-            ),
-            Text(
-              'Cars',
-              style: TextStyle(
-                fontFamily: 'Cairo',
-                color: isDark ? Colors.white : AppColors.primaryNavy,
-                fontSize: 20.sp,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -0.5,
-              ),
-            ),
-          ],
-        );
-      },
+      placeholderBuilder: (context) => SizedBox(
+        height: 26.h,
+        width: 140.w,
+      ),
     );
   }
 }
