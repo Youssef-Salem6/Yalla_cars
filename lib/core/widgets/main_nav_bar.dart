@@ -34,7 +34,7 @@ class MainNavBar extends StatelessWidget {
       activeIcon: Icons.home_rounded,
     ),
     MainNavBarItem(
-      label: 'tabs.my_car'.trOr('عربياتي'),
+      label: 'tabs.showroom'.trOr('المعرض'),
       icon: Icons.directions_car_outlined,
       activeIcon: Icons.directions_car_rounded,
     ),

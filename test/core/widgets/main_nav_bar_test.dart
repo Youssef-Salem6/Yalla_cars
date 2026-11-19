@@ -37,7 +37,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('الرئيسية'), findsOneWidget);
-      expect(find.text('عربياتي'), findsOneWidget);
+      expect(find.text('المعرض'), findsOneWidget);
       expect(find.text('اكتشف'), findsOneWidget);
       expect(find.text('الخدمات'), findsOneWidget);
       expect(find.text('حسابي'), findsOneWidget);
@@ -59,7 +59,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('عربياتي'));
+      await tester.tap(find.text('المعرض'));
       await tester.pumpAndSettle();
       expect(tappedIndex, 1);
 
@@ -97,3 +97,4 @@ void main() {
     });
   });
 }
+
