@@ -18,6 +18,7 @@ class HomeLoading extends HomeState {
 
 class HomeLoaded extends HomeState {
   final ActiveCarModel car;
+  final List<ActiveCarModel> availableCars;
   final int unreadNotifications;
   final String userName;
   final String currentLocation;
@@ -28,6 +29,7 @@ class HomeLoaded extends HomeState {
 
   const HomeLoaded({
     required this.car,
+    this.availableCars = const [],
     this.unreadNotifications = 2,
     this.userName = 'أحمد',
     this.currentLocation = 'القاهرة، المعادي',
@@ -39,6 +41,7 @@ class HomeLoaded extends HomeState {
 
   HomeLoaded copyWith({
     ActiveCarModel? car,
+    List<ActiveCarModel>? availableCars,
     int? unreadNotifications,
     String? userName,
     String? currentLocation,
@@ -49,6 +52,7 @@ class HomeLoaded extends HomeState {
   }) {
     return HomeLoaded(
       car: car ?? this.car,
+      availableCars: availableCars ?? this.availableCars,
       unreadNotifications: unreadNotifications ?? this.unreadNotifications,
       userName: userName ?? this.userName,
       currentLocation: currentLocation ?? this.currentLocation,
@@ -62,6 +66,7 @@ class HomeLoaded extends HomeState {
   @override
   List<Object?> get props => [
         car,
+        availableCars,
         unreadNotifications,
         userName,
         currentLocation,

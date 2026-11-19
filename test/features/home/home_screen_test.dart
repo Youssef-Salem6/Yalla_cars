@@ -7,10 +7,10 @@ import 'package:yalla_cars/features/home/data/models/active_car_model.dart';
 import 'package:yalla_cars/features/home/presentation/cubit/home_cubit.dart';
 import 'package:yalla_cars/features/home/presentation/cubit/home_state.dart';
 import 'package:yalla_cars/features/home/presentation/screens/home_screen.dart';
-import 'package:yalla_cars/features/home/presentation/widgets/active_car_card.dart';
-import 'package:yalla_cars/features/home/presentation/widgets/home_header.dart';
-import 'package:yalla_cars/features/home/presentation/widgets/services_grid.dart';
-import 'package:yalla_cars/features/home/presentation/widgets/sos_rescue_banner.dart';
+import 'package:yalla_cars/features/home/presentation/widgets/car_360_showcase.dart';
+import 'package:yalla_cars/features/home/presentation/widgets/car_selector_dropdown.dart';
+import 'package:yalla_cars/features/home/presentation/widgets/home_top_bar.dart';
+import 'package:yalla_cars/features/home/presentation/widgets/services_grid_4x3.dart';
 
 void main() {
   setUpAll(() {
@@ -34,6 +34,15 @@ void main() {
       expect(car.plateNumber, 'س ق د 9821');
       expect(car.distanceUntilOilChange, 1200);
       expect(car.oilHealthStatusLabel, 'ممتاز');
+      expect(car.displayName, 'مرسيدس بنز C180 AMG 2023');
+    });
+
+    test('sampleHyundai returns official mockup vehicle', () {
+      final hyundai = ActiveCarModel.sampleHyundai();
+      expect(hyundai.make, 'Hyundai');
+      expect(hyundai.model, 'Elantra');
+      expect(hyundai.year, 2022);
+      expect(hyundai.displayName, 'Hyundai Elantra 2022');
     });
   });
 
@@ -48,7 +57,7 @@ void main() {
       cubit.close();
     });
 
-    test('initial state is HomeInitial and loadHomeDashboard emits Loading then Loaded',
+    test('initial state is HomeInitial and loadHomeDashboard emits Loading then Loaded with Hyundai',
         () async {
       expect(cubit.state, const HomeInitial());
 
@@ -57,7 +66,7 @@ void main() {
         isA<HomeLoaded>().having(
           (s) => s.car.make,
           'car make',
-          'مرسيدس بنز',
+          'Hyundai',
         ),
       ];
 
@@ -69,13 +78,24 @@ void main() {
     test('updateOdometer recalculates oil health and updates loaded car', () async {
       await cubit.loadHomeDashboard();
 
-      cubit.updateOdometer(43500);
+      cubit.updateOdometer(35000);
 
       final state = cubit.state;
       expect(state, isA<HomeLoaded>());
       final loaded = state as HomeLoaded;
-      expect(loaded.car.currentOdometer, 43500);
-      expect(loaded.car.distanceUntilOilChange, 500);
+      expect(loaded.car.currentOdometer, 35000);
+      expect(loaded.car.distanceUntilOilChange, 5000);
+    });
+
+    test('selectCar switches the currently active vehicle', () async {
+      await cubit.loadHomeDashboard();
+
+      final mercedes = ActiveCarModel.sample();
+      cubit.selectCar(mercedes);
+
+      final state = cubit.state as HomeLoaded;
+      expect(state.car.make, 'مرسيدس بنز');
+      expect(state.car.model, 'C180 AMG');
     });
 
     test('updateManualLocation updates current location in state', () async {
@@ -89,7 +109,7 @@ void main() {
   });
 
   group('Home Screen & Widgets Tests', () {
-    testWidgets('renders all car-owner dashboard components successfully',
+    testWidgets('renders all mobile mockup components successfully',
         (tester) async {
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
@@ -100,8 +120,7 @@ void main() {
         ScreenUtilInit(
           designSize: const Size(390, 844),
           builder: (context, _) => MaterialApp(
-            theme: AppTheme.lightTheme,
-            darkTheme: AppTheme.darkTheme,
+            theme: AppTheme.darkTheme,
             home: const Scaffold(
               body: HomeScreen(),
             ),
@@ -112,60 +131,39 @@ void main() {
       // Initially shows shimmer loading
       expect(find.byType(HomeScreen), findsOneWidget);
 
-      // Wait for cubit data to load (use pump instead of pumpAndSettle due to repeating SOS pulse animation)
+      // Wait for cubit data to load
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
 
-      // Header components
-      expect(find.byType(HomeHeader), findsOneWidget);
-      expect(find.textContaining('أحمد'), findsWidgets);
+      // 1. Top Bar
+      expect(find.byType(HomeTopBar), findsOneWidget);
+      expect(find.byIcon(Icons.notifications_none_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.menu_rounded), findsOneWidget);
 
-      // Active Car Card
-      expect(find.byType(ActiveCarCard), findsOneWidget);
-      expect(find.text('مرسيدس بنز C180 AMG'), findsOneWidget);
-      expect(find.text('س ق د'), findsOneWidget);
-      expect(find.text('9821'), findsOneWidget);
+      // 2. Greeting Section
+      expect(find.text('صباح الخير 👋'), findsOneWidget);
+      expect(find.text('كل خدمات عربيتك في مكان واحد'), findsOneWidget);
 
-      // SOS Rescue Banner
-      expect(find.byType(SosRescueBanner), findsOneWidget);
-      expect(find.textContaining('عطلان على الطريق؟'), findsOneWidget);
+      // 3. Active Car Selector Dropdown
+      expect(find.byType(CarSelectorDropdown), findsOneWidget);
+      expect(find.text('Hyundai Elantra 2022'), findsOneWidget);
 
-      // Services Grid
-      expect(find.byType(ServicesGrid), findsOneWidget);
-      expect(find.text('صيانة وميكانيكا'), findsOneWidget);
-      expect(find.text('قطع غيار أصلية'), findsOneWidget);
-    });
+      // 4. Car 360 Showcase Area
+      expect(find.byType(Car360Showcase), findsOneWidget);
+      expect(find.text('360°'), findsOneWidget);
+      expect(find.byIcon(Icons.chevron_left_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.chevron_right_rounded), findsOneWidget);
 
-    testWidgets('location pill renders clean detected location without dropdown arrow or picker options',
-        (tester) async {
-      tester.view.physicalSize = const Size(1170, 2532);
-      tester.view.devicePixelRatio = 3.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      await tester.pumpWidget(
-        ScreenUtilInit(
-          designSize: const Size(390, 844),
-          builder: (context, _) => MaterialApp(
-            theme: AppTheme.lightTheme,
-            home: const Scaffold(
-              body: HomeScreen(),
-            ),
-          ),
-        ),
-      );
-
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 600));
-
-      // Location pill shows current detected location
-      expect(find.textContaining('المعادي'), findsWidgets);
-
-      // Verify no dropdown icon is present
-      expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsNothing);
-
-      // Verify no picker bottom sheet is opened
-      expect(find.text('اختر موقعك الحالي'), findsNothing);
+      // 5. 4x3 Grid of 12 Services
+      expect(find.byType(ServicesGrid4x3), findsOneWidget);
+      expect(find.text('تشخيص الأعطال'), findsOneWidget);
+      expect(find.text('كتالوج العربية'), findsOneWidget);
+      expect(find.text('الصيانة'), findsOneWidget);
+      expect(find.text('عداد الكيلومترات'), findsOneWidget);
+      expect(find.text('طلب ونش (SOS)'), findsOneWidget);
+      expect(find.text('قطع الغيار'), findsOneWidget);
+      expect(find.text('إضافة عربية'), findsOneWidget);
+      expect(find.text('مقارنة السيارات'), findsOneWidget);
     });
   });
 }

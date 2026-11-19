@@ -28,7 +28,11 @@ class HomeCubit extends Cubit<HomeState> {
       // Emit loaded state immediately with cached data for instant UI render
       emit(
         HomeLoaded(
-          car: ActiveCarModel.sample(),
+          car: ActiveCarModel.sampleHyundai(),
+          availableCars: [
+            ActiveCarModel.sampleHyundai(),
+            ActiveCarModel.sample(),
+          ],
           unreadNotifications: 2,
           userName: 'أحمد',
           currentLocation: initialLocation,
@@ -112,5 +116,22 @@ class HomeCubit extends Cubit<HomeState> {
     );
 
     emit(currentState.copyWith(car: updatedCar));
+  }
+
+  void selectCar(ActiveCarModel car) {
+    final currentState = state;
+    if (currentState is! HomeLoaded) return;
+    emit(currentState.copyWith(car: car));
+  }
+
+  void addCar(ActiveCarModel newCar) {
+    final currentState = state;
+    if (currentState is! HomeLoaded) return;
+    final updatedList = List<ActiveCarModel>.from(currentState.availableCars)
+      ..add(newCar);
+    emit(currentState.copyWith(
+      car: newCar,
+      availableCars: updatedList,
+    ));
   }
 }

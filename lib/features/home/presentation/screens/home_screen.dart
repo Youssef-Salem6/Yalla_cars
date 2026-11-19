@@ -6,16 +6,15 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/routes/route_names.dart';
+import '../../../../core/utils/localization_extension.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../cubit/home_cubit.dart';
 import '../cubit/home_state.dart';
-import '../widgets/active_car_card.dart';
-import '../widgets/ai_doctor_card.dart';
-import '../widgets/home_header.dart';
+import '../widgets/car_360_showcase.dart';
+import '../widgets/car_selector_dropdown.dart';
 import '../widgets/home_shimmer_view.dart';
-import '../widgets/quick_tools_strip.dart';
-import '../widgets/services_grid.dart';
-import '../widgets/sos_rescue_banner.dart';
+import '../widgets/home_top_bar.dart';
+import '../widgets/services_grid_4x3.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -35,15 +34,12 @@ class _HomeScreenContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     final isArabic = (Localizations.maybeLocaleOf(context)?.languageCode ?? 'ar') == 'ar';
 
     return Directionality(
       textDirection: isArabic ? ui.TextDirection.rtl : ui.TextDirection.ltr,
       child: Scaffold(
-        backgroundColor:
-            isDark ? AppColors.darkBackground : AppColors.backgroundWhite,
+        backgroundColor: AppColors.darkBackground,
         body: SafeArea(
           bottom: false,
           child: BlocBuilder<HomeCubit, HomeState>(
@@ -65,52 +61,82 @@ class _HomeScreenContent extends StatelessWidget {
               if (state is HomeLoaded) {
                 return RefreshIndicator(
                   color: AppColors.accentGold,
-                  backgroundColor:
-                      isDark ? AppColors.darkCard : AppColors.backgroundWhite,
+                  backgroundColor: AppColors.darkCard,
                   onRefresh: () =>
                       context.read<HomeCubit>().loadHomeDashboard(),
-                  child: ListView(
+                  child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(
                       parent: BouncingScrollPhysics(),
                     ),
-                    padding: EdgeInsets.only(bottom: 24.h),
-                    children: [
-                      // 1. Home Header (User, Location, Notifications, Language)
-                      HomeHeader(
-                        userName: state.userName,
-                        currentLocation: state.currentLocation,
-                        unreadNotifications: state.unreadNotifications,
-                        isLocationLoading: state.isLocationLoading,
-                        isGpsLocation: state.isGpsLocation,
-                        onNotificationTap: () =>
-                            context.push(RouteNames.chatList),
-                        onLocationTap: () =>
-                            context.read<HomeCubit>().refreshLocation(),
-                      ),
+                    padding: EdgeInsets.only(bottom: 20.h),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        // 1. Top App Bar (Bell, Logo, Hamburger Menu)
+                        HomeTopBar(
+                          unreadNotifications: state.unreadNotifications,
+                        ),
 
-                      // 2. Active Car Card (License Plate, Odometer, Oil Health)
-                      ActiveCarCard(
-                        car: state.car,
-                        onOdometerUpdated: (newOdo) {
-                          context.read<HomeCubit>().updateOdometer(newOdo);
-                        },
-                        onCarTap: () => context.go(RouteNames.garage),
-                      ),
+                        SizedBox(height: 4.h),
 
-                      // 3. Urgent SOS Rescue Banner (Pulsing icon, Tow Request)
-                      SosRescueBanner(
-                        onSosPressed: () => context.push(RouteNames.towTruckSos),
-                      ),
+                        // 2. Greeting Header Section
+                        Text(
+                          'home.good_morning'.trOr('صباح الخير 👋'),
+                          style: TextStyle(
+                            fontFamily: 'Cairo',
+                            color: Colors.white,
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        SizedBox(height: 2.h),
+                        Text(
+                          'home.all_services_one_place'.trOr('كل خدمات عربيتك في مكان واحد'),
+                          style: TextStyle(
+                            fontFamily: 'Cairo',
+                            color: Colors.white70,
+                            fontSize: 11.5.sp,
+                            fontWeight: FontWeight.w400,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
 
-                      // 4. Quick Services Grid (6 Touch-friendly cards)
-                      const ServicesGrid(),
+                        SizedBox(height: 12.h),
 
-                      // 5. AI Car Doctor Self-Diagnosis Card
-                      const AiDoctorCard(),
+                        // 3. Active Car Selector Pill (Hyundai Elantra 2022 ⌄)
+                        CarSelectorDropdown(
+                          activeCar: state.car,
+                          availableCars: state.availableCars.isNotEmpty
+                              ? state.availableCars
+                              : [state.car],
+                          onCarSelected: (newCar) {
+                            context.read<HomeCubit>().selectCar(newCar);
+                          },
+                          onAddCarTap: () {
+                            context.go(RouteNames.garage);
+                          },
+                        ),
 
-                      // 6. Quick Daily Driver Tools Strip (Parking, Fuel, Tires)
-                      const QuickToolsStrip(),
-                    ],
+                        // 4. 3D / 360° Car Showcase (Platform, Chevrons, 360° Badge)
+                        Car360Showcase(
+                          car: state.car,
+                        ),
+
+                        SizedBox(height: 10.h),
+
+                        // 5. 4x3 Grid of 12 Services (AI, Catalog, SOS, Sell, Compare...)
+                        ServicesGrid4x3(
+                          car: state.car,
+                          onOdometerUpdated: (newOdo) {
+                            context.read<HomeCubit>().updateOdometer(newOdo);
+                          },
+                          onAddCarTap: () {
+                            context.go(RouteNames.garage);
+                          },
+                        ),
+                      ],
+                    ),
                   ),
                 );
               }
@@ -123,4 +149,3 @@ class _HomeScreenContent extends StatelessWidget {
     );
   }
 }
-

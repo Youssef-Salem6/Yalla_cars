@@ -1,0 +1,294 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/di/service_locator.dart';
+import '../../../../core/network/dio_client.dart';
+import '../../../../core/routes/route_names.dart';
+import '../../../../core/services/notification_audio_service.dart';
+import '../../../../core/utils/localization_extension.dart';
+
+class HomeTopBar extends StatelessWidget {
+  final int unreadNotifications;
+  final VoidCallback? onNotificationTap;
+  final VoidCallback? onMenuTap;
+
+  const HomeTopBar({
+    super.key,
+    this.unreadNotifications = 2,
+    this.onNotificationTap,
+    this.onMenuTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // 1. Notification Bell with badge
+          _NotificationBell(
+            unreadCount: unreadNotifications,
+            onTap: onNotificationTap ??
+                () {
+                  HapticFeedback.lightImpact();
+                  if (sl.isRegistered<NotificationAudioService>()) {
+                    sl<NotificationAudioService>().playNotificationSound();
+                  }
+                  context.push(RouteNames.chatList);
+                },
+          ),
+
+          // 2. Centered YallaCars Brand Logo
+          const _YallaCarsLogo(),
+
+          // 3. Hamburger Menu Button
+          _HamburgerMenuButton(
+            onTap: onMenuTap ??
+                () {
+                  HapticFeedback.lightImpact();
+                  _showAppMenuSheet(context);
+                },
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showAppMenuSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.darkSurface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+      ),
+      builder: (ctx) {
+        final isArabic = (Localizations.maybeLocaleOf(ctx)?.languageCode ?? 'ar') == 'ar';
+        return SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40.w,
+                  height: 4.h,
+                  margin: EdgeInsets.only(bottom: 20.h),
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(2.r),
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.language_rounded, color: AppColors.accentGold),
+                  title: Text(
+                    isArabic ? 'English' : 'العربية',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  trailing: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                    decoration: BoxDecoration(
+                      color: AppColors.goldSoftTint,
+                      borderRadius: BorderRadius.circular(8.r),
+                      border: Border.all(color: AppColors.accentGold),
+                    ),
+                    child: Text(
+                      isArabic ? 'Switch to EN' : 'التحويل للعربية',
+                      style: TextStyle(
+                        color: AppColors.accentGold,
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  onTap: () async {
+                    HapticFeedback.mediumImpact();
+                    Navigator.pop(ctx);
+                    final currentLocale = Localizations.maybeLocaleOf(context) ?? const Locale('ar');
+                    final nextLocale = currentLocale.languageCode == 'ar'
+                        ? const Locale('en')
+                        : const Locale('ar');
+                    try {
+                      await context.setLocale(nextLocale);
+                    } catch (_) {}
+                    if (sl.isRegistered<DioClient>()) {
+                      sl<DioClient>().updateLocale(nextLocale.languageCode);
+                    }
+                  },
+                ),
+                Divider(color: Colors.white12, height: 16.h),
+                ListTile(
+                  leading: const Icon(Icons.directions_car_rounded, color: AppColors.accentGold),
+                  title: Text(
+                    'home.manage_vehicles'.trOr('إدارة سياراتي'),
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  trailing: const Icon(Icons.chevron_left_rounded, color: Colors.white54),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    context.go(RouteNames.garage);
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.business_center_rounded, color: AppColors.accentGold),
+                  title: Text(
+                    'home.business_hub'.trOr('بوابة الأعمال والشركاء'),
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  trailing: const Icon(Icons.chevron_left_rounded, color: Colors.white54),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    context.push(RouteNames.businessHub);
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _NotificationBell extends StatelessWidget {
+  final int unreadCount;
+  final VoidCallback onTap;
+
+  const _NotificationBell({
+    required this.unreadCount,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12.r),
+      child: Container(
+        width: 40.w,
+        height: 40.w,
+        alignment: Alignment.center,
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.center,
+          children: [
+            const Icon(
+              Icons.notifications_none_rounded,
+              color: Colors.white,
+              size: 26,
+            ),
+            if (unreadCount > 0)
+              Positioned(
+                top: 2.h,
+                right: 2.w,
+                child: Container(
+                  padding: EdgeInsets.all(3.r),
+                  decoration: const BoxDecoration(
+                    color: AppColors.emergencyRed,
+                    shape: BoxShape.circle,
+                  ),
+                  constraints: BoxConstraints(
+                    minWidth: 16.r,
+                    minHeight: 16.r,
+                  ),
+                  child: Center(
+                    child: Text(
+                      '$unreadCount',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 9.sp,
+                        fontWeight: FontWeight.bold,
+                        height: 1.0,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _HamburgerMenuButton extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _HamburgerMenuButton({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12.r),
+      child: Container(
+        width: 40.w,
+        height: 40.w,
+        alignment: Alignment.center,
+        child: const Icon(
+          Icons.menu_rounded,
+          color: Colors.white,
+          size: 28,
+        ),
+      ),
+    );
+  }
+}
+
+class _YallaCarsLogo extends StatelessWidget {
+  const _YallaCarsLogo();
+
+  @override
+  Widget build(BuildContext context) {
+    return Image.asset(
+      'assets/images/yallacars_logo_phone.png',
+      height: 28.h,
+      fit: BoxFit.contain,
+      errorBuilder: (context, error, stackTrace) {
+        // Pixel-perfect vector/text fallback
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Yalla',
+              style: TextStyle(
+                fontFamily: 'Cairo',
+                color: AppColors.accentGold,
+                fontSize: 20.sp,
+                fontWeight: FontWeight.w900,
+                letterSpacing: -0.5,
+              ),
+            ),
+            Text(
+              'Cars',
+              style: TextStyle(
+                fontFamily: 'Cairo',
+                color: Colors.white,
+                fontSize: 20.sp,
+                fontWeight: FontWeight.w900,
+                letterSpacing: -0.5,
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}

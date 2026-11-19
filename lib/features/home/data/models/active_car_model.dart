@@ -99,6 +99,25 @@ class ActiveCarModel extends Equatable {
     );
   }
 
+  /// Full display title (e.g. "Hyundai Elantra 2022").
+  String get displayName => '$make $model $year';
+
+  /// Default mock vehicle matching the new official showcase screen.
+  factory ActiveCarModel.sampleHyundai() {
+    return const ActiveCarModel(
+      id: 'car_elantra_2022',
+      make: 'Hyundai',
+      model: 'Elantra',
+      year: 2022,
+      plateLetters: 'هـ ل ن',
+      plateNumbers: '2022',
+      currentOdometer: 32500,
+      nextOilOdometer: 40000,
+      oilHealthPercent: 0.90,
+      imageUrl: 'assets/images/hyundai_elantra_showcase.png',
+    );
+  }
+
   /// Default mock vehicle for demo / offline experience.
   factory ActiveCarModel.sample() {
     return const ActiveCarModel(

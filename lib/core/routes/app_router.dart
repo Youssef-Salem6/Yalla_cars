@@ -204,8 +204,8 @@ class _MainShellScaffold extends StatelessWidget {
 
   static const List<String> _tabRoutes = [
     RouteNames.home,
-    RouteNames.map,
     RouteNames.garage,
+    RouteNames.map,
     RouteNames.requests,
     RouteNames.profile,
   ];

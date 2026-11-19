@@ -34,19 +34,19 @@ class MainNavBar extends StatelessWidget {
       activeIcon: Icons.home_rounded,
     ),
     MainNavBarItem(
-      label: 'tabs.map'.trOr('الخريطة'),
-      icon: Icons.map_outlined,
-      activeIcon: Icons.map_rounded,
+      label: 'tabs.my_car'.trOr('عربيتي'),
+      icon: Icons.directions_car_outlined,
+      activeIcon: Icons.directions_car_rounded,
     ),
     MainNavBarItem(
-      label: 'tabs.garage'.trOr('جراجي'),
-      icon: Icons.garage_outlined,
-      activeIcon: Icons.directions_car_filled_rounded,
+      label: 'tabs.discover'.trOr('اكتشف'),
+      icon: Icons.explore_outlined,
+      activeIcon: Icons.explore_rounded,
     ),
     MainNavBarItem(
-      label: 'tabs.requests'.trOr('طلباتي'),
-      icon: Icons.assignment_outlined,
-      activeIcon: Icons.assignment_rounded,
+      label: 'tabs.services'.trOr('الخدمات'),
+      icon: Icons.grid_view_outlined,
+      activeIcon: Icons.grid_view_rounded,
     ),
     MainNavBarItem(
       label: 'tabs.profile'.trOr('حسابي'),
