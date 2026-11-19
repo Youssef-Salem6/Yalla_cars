@@ -56,7 +56,7 @@ class Car360Showcase extends StatelessWidget {
                 ? Center(
                     child: Icon(
                       Icons.directions_car_filled_rounded,
-                      size: 130.r,
+                      size: 120.r,
                       color: AppColors.accentGold,
                     ),
                   )
@@ -69,7 +69,7 @@ class Car360Showcase extends StatelessWidget {
                     rotationPerSecond: '24deg',
                     cameraControls: true,
                     disableZoom: true,
-                    cameraOrbit: '0deg 75deg 68%',
+                    cameraOrbit: '0deg 75deg 76%',
                     backgroundColor: Colors.transparent,
                     shadowIntensity: 1.0,
                     shadowSoftness: 0.8,
