@@ -26,37 +26,37 @@ class Car360Showcase extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      height: 200.h,
-      margin: EdgeInsets.symmetric(horizontal: 16.w),
+      height: 245.h,
+      margin: EdgeInsets.symmetric(horizontal: 4.w),
       child: Stack(
         alignment: Alignment.center,
         children: [
-          // 1. Illuminated Neon Glow Ring on Platform (Electric Gold / Orange)
+          // 1. Expanded Illuminated Neon Glow Ring on Platform (Electric Gold / Orange)
           Positioned(
-            bottom: 8.h,
+            bottom: 12.h,
             child: Container(
-              width: 250.w,
-              height: 48.h,
+              width: 320.w,
+              height: 56.h,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.all(Radius.elliptical(250.w, 48.h)),
+                borderRadius: BorderRadius.all(Radius.elliptical(320.w, 56.h)),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.accentGold.withValues(alpha: 0.35),
-                    blurRadius: 40,
-                    spreadRadius: 8,
+                    color: AppColors.accentGold.withValues(alpha: 0.38),
+                    blurRadius: 46,
+                    spreadRadius: 10,
                   ),
                 ],
               ),
             ),
           ),
 
-          // 2. Direct Live 3D Model with Continuous Auto-Rotation
+          // 2. Direct Live 3D Model with Continuous Auto-Rotation (Enlarged viewport)
           Positioned.fill(
             child: _isTestEnvironment
                 ? Center(
                     child: Icon(
                       Icons.directions_car_filled_rounded,
-                      size: 90.r,
+                      size: 110.r,
                       color: AppColors.accentGold,
                     ),
                   )
@@ -72,7 +72,7 @@ class Car360Showcase extends StatelessWidget {
                     backgroundColor: Colors.transparent,
                     shadowIntensity: 1.0,
                     shadowSoftness: 0.8,
-                    exposure: 1.0,
+                    exposure: 1.05,
                     loading: Loading.eager,
                   ),
           ),
