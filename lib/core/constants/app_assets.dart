@@ -24,7 +24,10 @@ abstract final class AppAssets {
   static const String iconMicrosoft = '$_icons/microsoft.svg';
 
   // 3D Models (.glb)
-  static const String defaultCarModel3d = '$_models3d/default_sedan.glb';
+  static const String defaultCarModel3d =
+      '$_models3d/3d-blue-lamborghini-huracan-sto-sports-car.glb';
+  static const String lamborghiniHuracan3d =
+      '$_models3d/3d-blue-lamborghini-huracan-sto-sports-car.glb';
 
   // Sounds & Audio Alerts
   static const String soundNotification = '$_sounds/notification_sound.mp3';
