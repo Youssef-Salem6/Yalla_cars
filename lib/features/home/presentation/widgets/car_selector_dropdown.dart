@@ -22,6 +22,8 @@ class CarSelectorDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Center(
       child: Material(
         color: Colors.transparent,
@@ -34,15 +36,15 @@ class CarSelectorDropdown extends StatelessWidget {
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
             decoration: BoxDecoration(
-              color: AppColors.darkSurface,
+              color: isDark ? AppColors.darkSurface : AppColors.backgroundWhite,
               borderRadius: BorderRadius.circular(24.r),
               border: Border.all(
-                color: const Color(0xFF283548),
+                color: isDark ? const Color(0xFF283548) : AppColors.borderLight,
                 width: 1.2,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.35),
+                  color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.05),
                   blurRadius: 10,
                   offset: const Offset(0, 3),
                 ),
@@ -52,9 +54,9 @@ class CarSelectorDropdown extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 // Dropdown Chevron
-                const Icon(
+                Icon(
                   Icons.keyboard_arrow_down_rounded,
-                  color: Colors.white70,
+                  color: isDark ? Colors.white70 : AppColors.textSecondaryLight,
                   size: 20,
                 ),
                 SizedBox(width: 8.w),
@@ -63,7 +65,7 @@ class CarSelectorDropdown extends StatelessWidget {
                 Text(
                   activeCar.displayName,
                   style: AppTextStyles.bodyMedium.copyWith(
-                    color: Colors.white,
+                    color: isDark ? Colors.white : AppColors.textPrimaryLight,
                     fontWeight: FontWeight.w600,
                     fontSize: 13.sp,
                     letterSpacing: 0.2,
@@ -82,9 +84,11 @@ class CarSelectorDropdown extends StatelessWidget {
   }
 
   void _showCarPickerBottomSheet(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppColors.darkSurface,
+      backgroundColor: isDark ? AppColors.darkSurface : AppColors.backgroundWhite,
       isScrollControlled: true,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
@@ -106,7 +110,7 @@ class CarSelectorDropdown extends StatelessWidget {
                     width: 40.w,
                     height: 4.h,
                     decoration: BoxDecoration(
-                      color: Colors.white24,
+                      color: isDark ? Colors.white24 : Colors.black12,
                       borderRadius: BorderRadius.circular(2.r),
                     ),
                   ),
@@ -120,13 +124,16 @@ class CarSelectorDropdown extends StatelessWidget {
                     Text(
                       'home.switch_vehicle'.trOr('تبديل السيارة'),
                       style: AppTextStyles.headlineSmall.copyWith(
-                        color: Colors.white,
+                        color: isDark ? Colors.white : AppColors.textPrimaryLight,
                         fontWeight: FontWeight.bold,
                         fontSize: 17.sp,
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                      icon: Icon(
+                        Icons.close_rounded,
+                        color: isDark ? Colors.white70 : AppColors.textSecondaryLight,
+                      ),
                       onPressed: () => Navigator.pop(ctx),
                     ),
                   ],
@@ -143,17 +150,21 @@ class CarSelectorDropdown extends StatelessWidget {
                       final car = availableCars[index];
                       final isSelected = car.id == activeCar.id;
 
+                      final cardColor = isSelected
+                          ? AppColors.accentGold.withValues(alpha: isDark ? 0.12 : 0.08)
+                          : (isDark ? AppColors.darkCard : AppColors.surfaceGrey);
+
+                      final borderColor = isSelected
+                          ? AppColors.accentGold
+                          : (isDark ? const Color(0xFF283548) : AppColors.borderLight);
+
                       return Container(
                         margin: EdgeInsets.only(bottom: 10.h),
                         decoration: BoxDecoration(
-                          color: isSelected
-                              ? AppColors.accentGold.withValues(alpha: 0.12)
-                              : AppColors.darkCard,
+                          color: cardColor,
                           borderRadius: BorderRadius.circular(14.r),
                           border: Border.all(
-                            color: isSelected
-                                ? AppColors.accentGold
-                                : const Color(0xFF283548),
+                            color: borderColor,
                             width: isSelected ? 1.5 : 1.0,
                           ),
                         ),
@@ -168,8 +179,8 @@ class CarSelectorDropdown extends StatelessWidget {
                                   car.displayName,
                                   style: TextStyle(
                                     color: isSelected
-                                        ? AppColors.accentGold
-                                        : Colors.white,
+                                        ? (isDark ? AppColors.accentGold : AppColors.goldDark)
+                                        : (isDark ? Colors.white : AppColors.textPrimaryLight),
                                     fontSize: 14.sp,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -181,14 +192,13 @@ class CarSelectorDropdown extends StatelessWidget {
                                     horizontal: 6.w, vertical: 2.h),
                                 decoration: BoxDecoration(
                                   color: isSelected
-                                      ? AppColors.accentGold
-                                          .withValues(alpha: 0.2)
-                                      : Colors.white10,
+                                      ? AppColors.accentGold.withValues(alpha: 0.2)
+                                      : (isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.04)),
                                   borderRadius: BorderRadius.circular(6.r),
                                   border: Border.all(
                                     color: isSelected
                                         ? AppColors.accentGold
-                                        : Colors.white24,
+                                        : (isDark ? Colors.white24 : AppColors.borderLight),
                                     width: 0.8,
                                   ),
                                 ),
@@ -196,8 +206,8 @@ class CarSelectorDropdown extends StatelessWidget {
                                   '3D Live',
                                   style: TextStyle(
                                     color: isSelected
-                                        ? AppColors.accentGold
-                                        : Colors.white70,
+                                        ? (isDark ? AppColors.accentGold : AppColors.goldDark)
+                                        : (isDark ? Colors.white70 : AppColors.textSecondaryLight),
                                     fontSize: 10.sp,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -208,7 +218,7 @@ class CarSelectorDropdown extends StatelessWidget {
                           subtitle: Text(
                             '${car.plateNumber} • ${car.currentOdometer} ${'common.km'.trOr('كم')}',
                             style: TextStyle(
-                              color: Colors.white60,
+                              color: isDark ? Colors.white60 : AppColors.textSecondaryLight,
                               fontSize: 12.sp,
                             ),
                           ),
@@ -242,7 +252,7 @@ class CarSelectorDropdown extends StatelessWidget {
                   label: Text(
                     'home.service_add_car'.trOr('إضافة عربية جديدة'),
                     style: TextStyle(
-                      color: AppColors.accentGold,
+                      color: isDark ? AppColors.accentGold : AppColors.goldDark,
                       fontSize: 14.sp,
                       fontWeight: FontWeight.bold,
                     ),
@@ -296,13 +306,13 @@ class _BrandBadge extends StatelessWidget {
       color = const Color(0xFF38BDF8);
     } else if (lower.contains('مرسيدس') || lower.contains('mercedes')) {
       icon = Icons.star_rounded;
-      color = Colors.white;
+      color = const Color(0xFF64748B);
     } else if (lower.contains('lamborghini')) {
       icon = Icons.flash_on_rounded;
       color = AppColors.accentGold;
     } else if (lower.contains('hyundai')) {
       icon = Icons.directions_car_rounded;
-      color = const Color(0xFF38BDF8);
+      color = const Color(0xFF0284C7);
     }
 
     return Container(

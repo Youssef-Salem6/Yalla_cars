@@ -21,6 +21,7 @@ class Car360Showcase extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final effectiveModelSrc = modelSource ?? car.effective3dModel;
 
     return Container(
@@ -40,9 +41,9 @@ class Car360Showcase extends StatelessWidget {
                 borderRadius: BorderRadius.all(Radius.elliptical(320.w, 56.h)),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.accentGold.withValues(alpha: 0.38),
-                    blurRadius: 46,
-                    spreadRadius: 10,
+                    color: AppColors.accentGold.withValues(alpha: isDark ? 0.38 : 0.25),
+                    blurRadius: isDark ? 46 : 38,
+                    spreadRadius: isDark ? 10 : 6,
                   ),
                 ],
               ),
@@ -71,7 +72,7 @@ class Car360Showcase extends StatelessWidget {
                     backgroundColor: Colors.transparent,
                     shadowIntensity: 1.0,
                     shadowSoftness: 0.8,
-                    exposure: 1.05,
+                    exposure: isDark ? 1.05 : 1.0,
                     loading: Loading.eager,
                   ),
           ),

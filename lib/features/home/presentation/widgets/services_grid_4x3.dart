@@ -22,6 +22,24 @@ class ServicesGrid4x3 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final defaultIconColor = isDark ? Colors.white : AppColors.primaryNavy;
+    final defaultTextColor = isDark ? Colors.white : AppColors.textPrimaryLight;
+    final cardBg = isDark ? AppColors.darkSurface : AppColors.backgroundWhite;
+    final cardBorder = isDark ? const Color(0xFF223145) : AppColors.borderLight;
+
+    // SOS card theme colors
+    final sosBg = isDark ? const Color(0xFF4D141A) : const Color(0xFFFEF2F2);
+    final sosBorder = AppColors.emergencyRed;
+    final sosIconColor = isDark ? Colors.white : AppColors.emergencyRed;
+    final sosTextColor = isDark ? Colors.white : const Color(0xFFDC2626);
+
+    // Add Car card theme colors
+    final addCarBg = isDark ? const Color(0xFF38260D) : const Color(0xFFFEF9C3);
+    final addCarBorder = AppColors.accentGold;
+    final addCarColor = isDark ? AppColors.accentGold : const Color(0xFFB45309);
+
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 14.w),
       child: Column(
@@ -33,7 +51,11 @@ class ServicesGrid4x3 extends StatelessWidget {
                 title: 'home.service_ai_doctor_short'.trOr('تشخيص الأعطال'),
                 subTitle: 'AI Car',
                 icon: Icons.memory_rounded,
-                iconColor: const Color(0xFF38BDF8),
+                iconColor: const Color(0xFF0284C7),
+                isDark: isDark,
+                backgroundColor: cardBg,
+                borderColor: cardBorder,
+                textColor: defaultTextColor,
                 onTap: () {
                   HapticFeedback.lightImpact();
                   context.push(RouteNames.aiDoctor);
@@ -43,7 +65,11 @@ class ServicesGrid4x3 extends StatelessWidget {
               _buildServiceCard(
                 title: 'home.service_catalog'.trOr('كتالوج العربية'),
                 icon: Icons.menu_book_rounded,
-                iconColor: const Color(0xFF60A5FA),
+                iconColor: const Color(0xFF2563EB),
+                isDark: isDark,
+                backgroundColor: cardBg,
+                borderColor: cardBorder,
+                textColor: defaultTextColor,
                 onTap: () {
                   HapticFeedback.lightImpact();
                   context.push(RouteNames.carCatalog);
@@ -53,7 +79,11 @@ class ServicesGrid4x3 extends StatelessWidget {
               _buildServiceCard(
                 title: 'home.service_maintenance_short'.trOr('الصيانة'),
                 icon: Icons.build_rounded,
-                iconColor: const Color(0xFF38BDF8),
+                iconColor: const Color(0xFF0284C7),
+                isDark: isDark,
+                backgroundColor: cardBg,
+                borderColor: cardBorder,
+                textColor: defaultTextColor,
                 onTap: () {
                   HapticFeedback.lightImpact();
                   context.push(RouteNames.map);
@@ -63,7 +93,11 @@ class ServicesGrid4x3 extends StatelessWidget {
               _buildServiceCard(
                 title: 'home.service_odometer'.trOr('عداد الكيلومترات'),
                 icon: Icons.speed_rounded,
-                iconColor: Colors.white,
+                iconColor: defaultIconColor,
+                isDark: isDark,
+                backgroundColor: cardBg,
+                borderColor: cardBorder,
+                textColor: defaultTextColor,
                 onTap: () => _showOdometerUpdateDialog(context),
               ),
             ],
@@ -77,7 +111,11 @@ class ServicesGrid4x3 extends StatelessWidget {
               _buildServiceCard(
                 title: 'home.service_maintenance_history'.trOr('سجل الصيانة'),
                 icon: Icons.assignment_rounded,
-                iconColor: Colors.white,
+                iconColor: defaultIconColor,
+                isDark: isDark,
+                backgroundColor: cardBg,
+                borderColor: cardBorder,
+                textColor: defaultTextColor,
                 onTap: () {
                   HapticFeedback.lightImpact();
                   context.go(RouteNames.garage);
@@ -88,10 +126,12 @@ class ServicesGrid4x3 extends StatelessWidget {
               _buildServiceCard(
                 title: 'home.service_tow_sos'.trOr('طلب ونش (SOS)'),
                 icon: Icons.car_crash_rounded,
-                iconColor: Colors.white,
-                backgroundColor: const Color(0xFF4D141A),
-                borderColor: AppColors.emergencyRed,
+                iconColor: sosIconColor,
+                backgroundColor: sosBg,
+                borderColor: sosBorder,
+                textColor: sosTextColor,
                 isHighlighted: true,
+                isDark: isDark,
                 onTap: () {
                   HapticFeedback.heavyImpact();
                   context.push(RouteNames.towTruckSos);
@@ -101,7 +141,11 @@ class ServicesGrid4x3 extends StatelessWidget {
               _buildServiceCard(
                 title: 'home.service_spare_parts'.trOr('قطع الغيار'),
                 icon: Icons.settings_suggest_rounded,
-                iconColor: Colors.white,
+                iconColor: defaultIconColor,
+                isDark: isDark,
+                backgroundColor: cardBg,
+                borderColor: cardBorder,
+                textColor: defaultTextColor,
                 onTap: () {
                   HapticFeedback.lightImpact();
                   context.push(RouteNames.marketplaces);
@@ -111,7 +155,11 @@ class ServicesGrid4x3 extends StatelessWidget {
               _buildServiceCard(
                 title: 'home.service_service_centers'.trOr('مراكز الخدمة'),
                 icon: Icons.location_on_rounded,
-                iconColor: Colors.white,
+                iconColor: defaultIconColor,
+                isDark: isDark,
+                backgroundColor: cardBg,
+                borderColor: cardBorder,
+                textColor: defaultTextColor,
                 onTap: () {
                   HapticFeedback.lightImpact();
                   context.push(RouteNames.map);
@@ -129,11 +177,12 @@ class ServicesGrid4x3 extends StatelessWidget {
               _buildServiceCard(
                 title: 'home.service_add_car'.trOr('إضافة عربية'),
                 icon: Icons.balance_rounded,
-                iconColor: AppColors.accentGold,
-                backgroundColor: const Color(0xFF38260D),
-                borderColor: AppColors.accentGold,
-                textColor: AppColors.accentGold,
+                iconColor: addCarColor,
+                backgroundColor: addCarBg,
+                borderColor: addCarBorder,
+                textColor: addCarColor,
                 isHighlighted: true,
+                isDark: isDark,
                 onTap: () {
                   HapticFeedback.mediumImpact();
                   if (onAddCarTap != null) {
@@ -147,7 +196,11 @@ class ServicesGrid4x3 extends StatelessWidget {
               _buildServiceCard(
                 title: 'home.service_sell_car'.trOr('بيع العربية'),
                 icon: Icons.directions_car_rounded,
-                iconColor: Colors.white,
+                iconColor: defaultIconColor,
+                isDark: isDark,
+                backgroundColor: cardBg,
+                borderColor: cardBorder,
+                textColor: defaultTextColor,
                 onTap: () {
                   HapticFeedback.lightImpact();
                   context.push(RouteNames.marketplaces);
@@ -157,7 +210,11 @@ class ServicesGrid4x3 extends StatelessWidget {
               _buildServiceCard(
                 title: 'home.service_price_valuation'.trOr('تقييم السعر'),
                 icon: Icons.sell_rounded,
-                iconColor: Colors.white,
+                iconColor: defaultIconColor,
+                isDark: isDark,
+                backgroundColor: cardBg,
+                borderColor: cardBorder,
+                textColor: defaultTextColor,
                 onTap: () {
                   HapticFeedback.lightImpact();
                   context.push(RouteNames.marketplaces);
@@ -167,7 +224,11 @@ class ServicesGrid4x3 extends StatelessWidget {
               _buildServiceCard(
                 title: 'home.service_car_comparison'.trOr('مقارنة السيارات'),
                 icon: Icons.balance_rounded,
-                iconColor: Colors.white,
+                iconColor: defaultIconColor,
+                isDark: isDark,
+                backgroundColor: cardBg,
+                borderColor: cardBorder,
+                textColor: defaultTextColor,
                 onTap: () {
                   HapticFeedback.lightImpact();
                   context.push(RouteNames.carCatalog);
@@ -186,31 +247,37 @@ class ServicesGrid4x3 extends StatelessWidget {
     required IconData icon,
     required Color iconColor,
     required VoidCallback onTap,
+    required bool isDark,
     Color? backgroundColor,
     Color? borderColor,
     Color? textColor,
     bool isHighlighted = false,
   }) {
+    final bg = backgroundColor ?? (isDark ? AppColors.darkSurface : AppColors.backgroundWhite);
+    final border = borderColor ?? (isDark ? const Color(0xFF223145) : AppColors.borderLight);
+
     return Expanded(
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(12.r),
-          splashColor: (borderColor ?? AppColors.accentGold).withValues(alpha: 0.2),
+          splashColor: (borderColor ?? AppColors.accentGold).withValues(alpha: 0.15),
           child: Container(
             height: 76.h,
             padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 6.h),
             decoration: BoxDecoration(
-              color: backgroundColor ?? AppColors.darkSurface,
+              color: bg,
               borderRadius: BorderRadius.circular(12.r),
               border: Border.all(
-                color: borderColor ?? const Color(0xFF223145),
+                color: border,
                 width: isHighlighted ? 1.5 : 1.0,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: isHighlighted ? 0.4 : 0.2),
+                  color: Colors.black.withValues(
+                    alpha: isDark ? (isHighlighted ? 0.4 : 0.2) : (isHighlighted ? 0.08 : 0.04),
+                  ),
                   blurRadius: isHighlighted ? 8 : 4,
                   offset: const Offset(0, 2),
                 ),
@@ -246,9 +313,9 @@ class ServicesGrid4x3 extends StatelessWidget {
                   title,
                   style: TextStyle(
                     fontFamily: 'Cairo',
-                    color: textColor ?? Colors.white,
+                    color: textColor ?? (isDark ? Colors.white : AppColors.textPrimaryLight),
                     fontSize: 10.sp,
-                    fontWeight: isHighlighted ? FontWeight.bold : FontWeight.w500,
+                    fontWeight: isHighlighted ? FontWeight.bold : FontWeight.w600,
                     height: 1.15,
                   ),
                   maxLines: subTitle != null ? 1 : 2,
@@ -264,6 +331,7 @@ class ServicesGrid4x3 extends StatelessWidget {
   }
 
   void _showOdometerUpdateDialog(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final controller = TextEditingController(text: '${car.currentOdometer}');
     final formKey = GlobalKey<FormState>();
 
@@ -271,7 +339,7 @@ class ServicesGrid4x3 extends StatelessWidget {
       context: context,
       builder: (dialogCtx) {
         return AlertDialog(
-          backgroundColor: AppColors.darkSurface,
+          backgroundColor: isDark ? AppColors.darkSurface : AppColors.backgroundWhite,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18.r),
             side: const BorderSide(color: AppColors.accentGold, width: 1.2),
@@ -283,7 +351,7 @@ class ServicesGrid4x3 extends StatelessWidget {
               Text(
                 'home.update_odometer'.trOr('تحديث قراءة العداد'),
                 style: AppTextStyles.titleMedium.copyWith(
-                  color: Colors.white,
+                  color: isDark ? Colors.white : AppColors.textPrimaryLight,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -298,7 +366,7 @@ class ServicesGrid4x3 extends StatelessWidget {
                 Text(
                   'أدخل القراءة الحالية لعداد الكيلومترات (كم):',
                   style: TextStyle(
-                    color: Colors.white70,
+                    color: isDark ? Colors.white70 : AppColors.textSecondaryLight,
                     fontSize: 13.sp,
                   ),
                 ),
@@ -308,22 +376,23 @@ class ServicesGrid4x3 extends StatelessWidget {
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   style: TextStyle(
-                    color: Colors.white,
+                    color: isDark ? Colors.white : AppColors.textPrimaryLight,
                     fontSize: 18.sp,
                     fontWeight: FontWeight.bold,
                   ),
                   decoration: InputDecoration(
                     suffixText: 'common.km'.trOr('كم'),
-                    suffixStyle: TextStyle(
-                      color: AppColors.accentGold,
+                    suffixStyle: const TextStyle(
+                      color: AppColors.goldDark,
                       fontWeight: FontWeight.bold,
-                      fontSize: 14.sp,
                     ),
                     filled: true,
-                    fillColor: AppColors.darkCard,
+                    fillColor: isDark ? AppColors.darkCard : AppColors.surfaceGrey,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12.r),
-                      borderSide: const BorderSide(color: Color(0xFF283548)),
+                      borderSide: BorderSide(
+                        color: isDark ? const Color(0xFF283548) : AppColors.borderLight,
+                      ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12.r),
@@ -352,7 +421,9 @@ class ServicesGrid4x3 extends StatelessWidget {
               onPressed: () => Navigator.pop(dialogCtx),
               child: Text(
                 'common.cancel'.trOr('إلغاء'),
-                style: const TextStyle(color: Colors.white60),
+                style: TextStyle(
+                  color: isDark ? Colors.white60 : AppColors.textSecondaryLight,
+                ),
               ),
             ),
             ElevatedButton(
@@ -391,4 +462,3 @@ class ServicesGrid4x3 extends StatelessWidget {
     );
   }
 }
-

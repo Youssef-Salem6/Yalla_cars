@@ -34,12 +34,14 @@ class _HomeScreenContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isArabic = (Localizations.maybeLocaleOf(context)?.languageCode ?? 'ar') == 'ar';
 
     return Directionality(
       textDirection: isArabic ? ui.TextDirection.rtl : ui.TextDirection.ltr,
       child: Scaffold(
-        backgroundColor: AppColors.darkBackground,
+        backgroundColor:
+            isDark ? AppColors.darkBackground : const Color(0xFFF6F8FA),
         body: SafeArea(
           bottom: false,
           child: BlocBuilder<HomeCubit, HomeState>(
@@ -61,7 +63,8 @@ class _HomeScreenContent extends StatelessWidget {
               if (state is HomeLoaded) {
                 return RefreshIndicator(
                   color: AppColors.accentGold,
-                  backgroundColor: AppColors.darkCard,
+                  backgroundColor:
+                      isDark ? AppColors.darkCard : AppColors.backgroundWhite,
                   onRefresh: () =>
                       context.read<HomeCubit>().loadHomeDashboard(),
                   child: SingleChildScrollView(
@@ -84,7 +87,9 @@ class _HomeScreenContent extends StatelessWidget {
                           'home.good_morning'.trOr('صباح الخير 👋'),
                           style: TextStyle(
                             fontFamily: 'Cairo',
-                            color: Colors.white,
+                            color: isDark
+                                ? Colors.white
+                                : AppColors.textPrimaryLight,
                             fontSize: 18.sp,
                             fontWeight: FontWeight.bold,
                           ),
@@ -95,9 +100,11 @@ class _HomeScreenContent extends StatelessWidget {
                           'home.all_services_one_place'.trOr('كل خدمات عربيتك في مكان واحد'),
                           style: TextStyle(
                             fontFamily: 'Cairo',
-                            color: Colors.white70,
+                            color: isDark
+                                ? Colors.white70
+                                : AppColors.textSecondaryLight,
                             fontSize: 11.5.sp,
-                            fontWeight: FontWeight.w400,
+                            fontWeight: FontWeight.w500,
                           ),
                           textAlign: TextAlign.center,
                         ),

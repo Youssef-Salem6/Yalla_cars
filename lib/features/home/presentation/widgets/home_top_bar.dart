@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -8,6 +9,7 @@ import '../../../../core/di/service_locator.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/routes/route_names.dart';
 import '../../../../core/services/notification_audio_service.dart';
+import '../../../../core/theme/theme_cubit.dart';
 import '../../../../core/utils/localization_extension.dart';
 
 class HomeTopBar extends StatelessWidget {
@@ -24,6 +26,8 @@ class HomeTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
       child: Row(
@@ -33,6 +37,7 @@ class HomeTopBar extends StatelessWidget {
           // 1. Notification Bell with badge
           _NotificationBell(
             unreadCount: unreadNotifications,
+            isDark: isDark,
             onTap: onNotificationTap ??
                 () {
                   HapticFeedback.lightImpact();
@@ -44,10 +49,11 @@ class HomeTopBar extends StatelessWidget {
           ),
 
           // 2. Centered YallaCars Brand Logo
-          const _YallaCarsLogo(),
+          _YallaCarsLogo(isDark: isDark),
 
           // 3. Hamburger Menu Button
           _HamburgerMenuButton(
+            isDark: isDark,
             onTap: onMenuTap ??
                 () {
                   HapticFeedback.lightImpact();
@@ -60,35 +66,82 @@ class HomeTopBar extends StatelessWidget {
   }
 
   void _showAppMenuSheet(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppColors.darkSurface,
+      backgroundColor: isDark ? AppColors.darkSurface : AppColors.backgroundWhite,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
       ),
       builder: (ctx) {
         final isArabic = (Localizations.maybeLocaleOf(ctx)?.languageCode ?? 'ar') == 'ar';
+        final textColor = isDark ? Colors.white : AppColors.textPrimaryLight;
+        final subTextColor = isDark ? Colors.white54 : AppColors.textSecondaryLight;
+        final dividerColor = isDark ? Colors.white12 : AppColors.borderLight;
+
         return SafeArea(
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                // Handle bar
                 Container(
                   width: 40.w,
                   height: 4.h,
                   margin: EdgeInsets.only(bottom: 20.h),
                   decoration: BoxDecoration(
-                    color: Colors.white24,
+                    color: isDark ? Colors.white24 : Colors.black12,
                     borderRadius: BorderRadius.circular(2.r),
                   ),
                 ),
+
+                // Theme Mode Switch (Light / Dark)
+                ListTile(
+                  leading: Icon(
+                    isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                    color: AppColors.accentGold,
+                  ),
+                  title: Text(
+                    isDark ? 'الوضع النهاري (Light Mode)' : 'الوضع الليلي (Dark Mode)',
+                    style: TextStyle(
+                      color: textColor,
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  trailing: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                    decoration: BoxDecoration(
+                      color: AppColors.goldSoftTint,
+                      borderRadius: BorderRadius.circular(8.r),
+                      border: Border.all(color: AppColors.accentGold),
+                    ),
+                    child: Text(
+                      isDark ? 'تفعيل النهاري' : 'تفعيل الليلي',
+                      style: TextStyle(
+                        color: AppColors.goldDark,
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  onTap: () {
+                    HapticFeedback.mediumImpact();
+                    Navigator.pop(ctx);
+                    context.read<ThemeCubit>().toggleTheme();
+                  },
+                ),
+                Divider(color: dividerColor, height: 16.h),
+
+                // Language Switch (Arabic / English)
                 ListTile(
                   leading: const Icon(Icons.language_rounded, color: AppColors.accentGold),
                   title: Text(
                     isArabic ? 'English' : 'العربية',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: textColor,
                       fontSize: 15.sp,
                       fontWeight: FontWeight.w600,
                     ),
@@ -103,7 +156,7 @@ class HomeTopBar extends StatelessWidget {
                     child: Text(
                       isArabic ? 'Switch to EN' : 'التحويل للعربية',
                       style: TextStyle(
-                        color: AppColors.accentGold,
+                        color: AppColors.goldDark,
                         fontSize: 12.sp,
                         fontWeight: FontWeight.bold,
                       ),
@@ -124,34 +177,38 @@ class HomeTopBar extends StatelessWidget {
                     }
                   },
                 ),
-                Divider(color: Colors.white12, height: 16.h),
+                Divider(color: dividerColor, height: 16.h),
+
+                // Manage Vehicles
                 ListTile(
                   leading: const Icon(Icons.directions_car_rounded, color: AppColors.accentGold),
                   title: Text(
                     'home.manage_vehicles'.trOr('إدارة سياراتي'),
                     style: TextStyle(
-                      color: Colors.white,
+                      color: textColor,
                       fontSize: 15.sp,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  trailing: const Icon(Icons.chevron_left_rounded, color: Colors.white54),
+                  trailing: Icon(Icons.chevron_left_rounded, color: subTextColor),
                   onTap: () {
                     Navigator.pop(ctx);
                     context.go(RouteNames.garage);
                   },
                 ),
+
+                // Business Hub
                 ListTile(
                   leading: const Icon(Icons.business_center_rounded, color: AppColors.accentGold),
                   title: Text(
                     'home.business_hub'.trOr('بوابة الأعمال والشركاء'),
                     style: TextStyle(
-                      color: Colors.white,
+                      color: textColor,
                       fontSize: 15.sp,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  trailing: const Icon(Icons.chevron_left_rounded, color: Colors.white54),
+                  trailing: Icon(Icons.chevron_left_rounded, color: subTextColor),
                   onTap: () {
                     Navigator.pop(ctx);
                     context.push(RouteNames.businessHub);
@@ -168,10 +225,12 @@ class HomeTopBar extends StatelessWidget {
 
 class _NotificationBell extends StatelessWidget {
   final int unreadCount;
+  final bool isDark;
   final VoidCallback onTap;
 
   const _NotificationBell({
     required this.unreadCount,
+    required this.isDark,
     required this.onTap,
   });
 
@@ -188,9 +247,9 @@ class _NotificationBell extends StatelessWidget {
           clipBehavior: Clip.none,
           alignment: Alignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.notifications_none_rounded,
-              color: Colors.white,
+              color: isDark ? Colors.white : AppColors.primaryNavy,
               size: 26,
             ),
             if (unreadCount > 0)
@@ -229,9 +288,13 @@ class _NotificationBell extends StatelessWidget {
 }
 
 class _HamburgerMenuButton extends StatelessWidget {
+  final bool isDark;
   final VoidCallback onTap;
 
-  const _HamburgerMenuButton({required this.onTap});
+  const _HamburgerMenuButton({
+    required this.isDark,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -242,9 +305,9 @@ class _HamburgerMenuButton extends StatelessWidget {
         width: 40.w,
         height: 40.w,
         alignment: Alignment.center,
-        child: const Icon(
+        child: Icon(
           Icons.menu_rounded,
-          color: Colors.white,
+          color: isDark ? Colors.white : AppColors.primaryNavy,
           size: 28,
         ),
       ),
@@ -253,7 +316,9 @@ class _HamburgerMenuButton extends StatelessWidget {
 }
 
 class _YallaCarsLogo extends StatelessWidget {
-  const _YallaCarsLogo();
+  final bool isDark;
+
+  const _YallaCarsLogo({required this.isDark});
 
   @override
   Widget build(BuildContext context) {
@@ -280,7 +345,7 @@ class _YallaCarsLogo extends StatelessWidget {
               'Cars',
               style: TextStyle(
                 fontFamily: 'Cairo',
-                color: Colors.white,
+                color: isDark ? Colors.white : AppColors.primaryNavy,
                 fontSize: 20.sp,
                 fontWeight: FontWeight.w900,
                 letterSpacing: -0.5,
