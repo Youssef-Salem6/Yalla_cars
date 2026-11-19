@@ -87,9 +87,9 @@ class _Car3dViewerPageState extends State<Car3dViewerPage> {
               autoRotateDelay: 1000,
               cameraControls: true,
               backgroundColor: AppColors.primaryNavy,
-              shadowIntensity: 1.2,
+              shadowIntensity: 1.0,
               shadowSoftness: 0.8,
-              exposure: 1.05,
+              exposure: 1.0,
             ),
           ),
 

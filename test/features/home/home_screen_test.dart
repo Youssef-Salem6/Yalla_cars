@@ -148,11 +148,8 @@ void main() {
       expect(find.byType(CarSelectorDropdown), findsOneWidget);
       expect(find.text('Hyundai Elantra 2022'), findsOneWidget);
 
-      // 4. Car 360 Showcase Area
+      // 4. Live 3D Car Showcase Area (Direct 3D with continuous auto-rotation)
       expect(find.byType(Car360Showcase), findsOneWidget);
-      expect(find.text('360°'), findsOneWidget);
-      expect(find.byIcon(Icons.chevron_left_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.chevron_right_rounded), findsOneWidget);
 
       // 5. 4x3 Grid of 12 Services
       expect(find.byType(ServicesGrid4x3), findsOneWidget);
