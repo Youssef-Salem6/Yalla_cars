@@ -43,6 +43,17 @@ void main() {
       expect(hyundai.model, 'Elantra');
       expect(hyundai.year, 2022);
       expect(hyundai.displayName, 'Hyundai Elantra 2022');
+      expect(hyundai.effective3dModel, contains('lamborghini'));
+    });
+
+    test('sampleFleet contains all 5 vehicles with corresponding 3D models', () {
+      final fleet = ActiveCarModel.sampleFleet();
+      expect(fleet.length, 5);
+      expect(fleet[0].effective3dModel, contains('lamborghini'));
+      expect(fleet[1].effective3dModel, contains('3d-car'));
+      expect(fleet[2].effective3dModel, contains('red-sports'));
+      expect(fleet[3].effective3dModel, contains('3d-sports-car'));
+      expect(fleet[4].effective3dModel, contains('police'));
     });
   });
 

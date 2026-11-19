@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import '../../../../core/constants/app_assets.dart';
 
 /// Data model representing the user's currently active vehicle on the dashboard.
 class ActiveCarModel extends Equatable {
@@ -12,6 +13,7 @@ class ActiveCarModel extends Equatable {
   final int nextOilOdometer;
   final double oilHealthPercent;
   final String? imageUrl;
+  final String? model3dUrl;
 
   const ActiveCarModel({
     required this.id,
@@ -24,10 +26,14 @@ class ActiveCarModel extends Equatable {
     required this.nextOilOdometer,
     required this.oilHealthPercent,
     this.imageUrl,
+    this.model3dUrl,
   });
 
   /// Formatted full plate string (e.g., "س ق د 9821").
   String get plateNumber => '$plateLetters $plateNumbers';
+
+  /// Effective 3D model asset path
+  String get effective3dModel => model3dUrl ?? AppAssets.defaultCarModel3d;
 
   /// Remaining distance until next required oil change.
   int get distanceUntilOilChange {
@@ -54,6 +60,7 @@ class ActiveCarModel extends Equatable {
     int? nextOilOdometer,
     double? oilHealthPercent,
     String? imageUrl,
+    String? model3dUrl,
   }) {
     return ActiveCarModel(
       id: id ?? this.id,
@@ -66,6 +73,7 @@ class ActiveCarModel extends Equatable {
       nextOilOdometer: nextOilOdometer ?? this.nextOilOdometer,
       oilHealthPercent: oilHealthPercent ?? this.oilHealthPercent,
       imageUrl: imageUrl ?? this.imageUrl,
+      model3dUrl: model3dUrl ?? this.model3dUrl,
     );
   }
 
@@ -81,6 +89,7 @@ class ActiveCarModel extends Equatable {
       'next_oil_odometer': nextOilOdometer,
       'oil_health_percent': oilHealthPercent,
       'image_url': imageUrl,
+      'model_3d_url': model3dUrl,
     };
   }
 
@@ -96,6 +105,7 @@ class ActiveCarModel extends Equatable {
       nextOilOdometer: (json['next_oil_odometer'] as num?)?.toInt() ?? 44000,
       oilHealthPercent: (json['oil_health_percent'] as num?)?.toDouble() ?? 0.85,
       imageUrl: json['image_url'] as String?,
+      model3dUrl: json['model_3d_url'] as String?,
     );
   }
 
@@ -115,10 +125,11 @@ class ActiveCarModel extends Equatable {
       nextOilOdometer: 40000,
       oilHealthPercent: 0.90,
       imageUrl: 'assets/images/hyundai_elantra_showcase.png',
+      model3dUrl: AppAssets.lamborghiniHuracan3d,
     );
   }
 
-  /// Default mock vehicle for demo / offline experience.
+  /// Default mock vehicle for demo / offline experience (Mercedes-Benz).
   factory ActiveCarModel.sample() {
     return const ActiveCarModel(
       id: 'car_active_default',
@@ -130,7 +141,67 @@ class ActiveCarModel extends Equatable {
       currentOdometer: 42800,
       nextOilOdometer: 44000,
       oilHealthPercent: 0.85,
+      model3dUrl: AppAssets.sedanCar3d,
     );
+  }
+
+  /// Red Sports Car (Ferrari)
+  factory ActiveCarModel.sampleFerrari() {
+    return const ActiveCarModel(
+      id: 'car_ferrari_red',
+      make: 'Ferrari',
+      model: 'F8 Tributo',
+      year: 2024,
+      plateLetters: 'ف ر ر',
+      plateNumbers: '7777',
+      currentOdometer: 14200,
+      nextOilOdometer: 20000,
+      oilHealthPercent: 0.92,
+      model3dUrl: AppAssets.redSportsCar3d,
+    );
+  }
+
+  /// Sports Car (Porsche 911 GT3)
+  factory ActiveCarModel.samplePorsche() {
+    return const ActiveCarModel(
+      id: 'car_porsche_gt3',
+      make: 'Porsche',
+      model: '911 GT3',
+      year: 2023,
+      plateLetters: 'ب و ر',
+      plateNumbers: '9110',
+      currentOdometer: 18500,
+      nextOilOdometer: 25000,
+      oilHealthPercent: 0.88,
+      model3dUrl: AppAssets.sportsCar3d,
+    );
+  }
+
+  /// Police Patrol Cruiser
+  factory ActiveCarModel.samplePolice() {
+    return const ActiveCarModel(
+      id: 'car_police_patrol',
+      make: 'Police',
+      model: 'Interceptor',
+      year: 2023,
+      plateLetters: 'ش ر ط',
+      plateNumbers: '9999',
+      currentOdometer: 54000,
+      nextOilOdometer: 60000,
+      oilHealthPercent: 0.80,
+      model3dUrl: AppAssets.policeCar3d,
+    );
+  }
+
+  /// Returns sample fleet covering all user's 3D models
+  static List<ActiveCarModel> sampleFleet() {
+    return [
+      ActiveCarModel.sampleHyundai(),
+      ActiveCarModel.sample(),
+      ActiveCarModel.sampleFerrari(),
+      ActiveCarModel.samplePorsche(),
+      ActiveCarModel.samplePolice(),
+    ];
   }
 
   @override
@@ -145,6 +216,6 @@ class ActiveCarModel extends Equatable {
         nextOilOdometer,
         oilHealthPercent,
         imageUrl,
+        model3dUrl,
       ];
 }
-

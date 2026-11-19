@@ -148,13 +148,41 @@ class CarSelectorDropdown extends StatelessWidget {
                     child: ListTile(
                       contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 4.h),
                       leading: _BrandBadge(make: car.make, size: 28.r),
-                      title: Text(
-                        car.displayName,
-                        style: TextStyle(
-                          color: isSelected ? AppColors.accentGold : Colors.white,
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      title: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              car.displayName,
+                              style: TextStyle(
+                                color: isSelected ? AppColors.accentGold : Colors.white,
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          Container(
+                            padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? AppColors.accentGold.withValues(alpha: 0.2)
+                                  : Colors.white10,
+                              borderRadius: BorderRadius.circular(6.r),
+                              border: Border.all(
+                                color: isSelected ? AppColors.accentGold : Colors.white24,
+                                width: 0.8,
+                              ),
+                            ),
+                            child: Text(
+                              '3D Live',
+                              style: TextStyle(
+                                color: isSelected ? AppColors.accentGold : Colors.white70,
+                                fontSize: 10.sp,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                       subtitle: Text(
                         '${car.plateNumber} • ${car.currentOdometer} ${'common.km'.trOr('كم')}',
@@ -220,18 +248,44 @@ class _BrandBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dimension = size ?? 22.r;
+    final lower = make.toLowerCase();
+
+    IconData icon = Icons.directions_car_rounded;
+    Color color = AppColors.accentGold;
+
+    if (lower.contains('ferrari')) {
+      icon = Icons.local_fire_department_rounded;
+      color = const Color(0xFFEF4444);
+    } else if (lower.contains('porsche')) {
+      icon = Icons.sports_motorsports_rounded;
+      color = const Color(0xFFFF9E00);
+    } else if (lower.contains('police')) {
+      icon = Icons.local_police_rounded;
+      color = const Color(0xFF38BDF8);
+    } else if (lower.contains('مرسيدس') || lower.contains('mercedes')) {
+      icon = Icons.star_rounded;
+      color = Colors.white;
+    } else if (lower.contains('lamborghini')) {
+      icon = Icons.flash_on_rounded;
+      color = AppColors.accentGold;
+    }
+
     return Container(
       width: dimension,
       height: dimension,
-      decoration: const BoxDecoration(
-        color: Colors.white12,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.15),
         shape: BoxShape.circle,
+        border: Border.all(
+          color: color.withValues(alpha: 0.5),
+          width: 0.8,
+        ),
       ),
       child: Center(
         child: Icon(
-          Icons.directions_car_rounded,
-          color: AppColors.accentGold,
-          size: dimension * 0.7,
+          icon,
+          color: color,
+          size: dimension * 0.65,
         ),
       ),
     );

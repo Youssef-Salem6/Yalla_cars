@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:model_viewer_plus/model_viewer_plus.dart';
-import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../data/models/active_car_model.dart';
 
@@ -22,7 +21,7 @@ class Car360Showcase extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveModelSrc = modelSource ?? AppAssets.defaultCarModel3d;
+    final effectiveModelSrc = modelSource ?? car.effective3dModel;
 
     return Container(
       width: double.infinity,

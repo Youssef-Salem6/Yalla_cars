@@ -134,7 +134,8 @@ abstract final class AppRouter {
           parentNavigatorKey: rootNavigatorKey,
           builder: (context, state) {
             final carId = state.pathParameters['carId'] ?? '';
-            return Car3dViewerPage(carId: carId);
+            final modelUrl = state.extra as String?;
+            return Car3dViewerPage(carId: carId, modelUrl: modelUrl);
           },
         ),
         GoRoute(

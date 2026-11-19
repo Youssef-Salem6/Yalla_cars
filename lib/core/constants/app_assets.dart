@@ -28,6 +28,14 @@ abstract final class AppAssets {
       '$_models3d/3d-blue-lamborghini-huracan-sto-sports-car.glb';
   static const String lamborghiniHuracan3d =
       '$_models3d/3d-blue-lamborghini-huracan-sto-sports-car.glb';
+  static const String sedanCar3d =
+      '$_models3d/3d-car.glb';
+  static const String redSportsCar3d =
+      '$_models3d/3d-red-sports-car.glb';
+  static const String sportsCar3d =
+      '$_models3d/3d-sports-car.glb';
+  static const String policeCar3d =
+      '$_models3d/3d-toy-police-car.glb';
 
   // Sounds & Audio Alerts
   static const String soundNotification = '$_sounds/notification_sound.mp3';

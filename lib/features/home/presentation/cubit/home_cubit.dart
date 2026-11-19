@@ -29,10 +29,7 @@ class HomeCubit extends Cubit<HomeState> {
       emit(
         HomeLoaded(
           car: ActiveCarModel.sampleHyundai(),
-          availableCars: [
-            ActiveCarModel.sampleHyundai(),
-            ActiveCarModel.sample(),
-          ],
+          availableCars: ActiveCarModel.sampleFleet(),
           unreadNotifications: 2,
           userName: 'أحمد',
           currentLocation: initialLocation,
