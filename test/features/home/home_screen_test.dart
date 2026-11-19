@@ -37,23 +37,23 @@ void main() {
       expect(car.displayName, 'مرسيدس بنز C180 AMG 2023');
     });
 
-    test('sampleHyundai returns official mockup vehicle', () {
+    test('sampleHyundai returns official mockup vehicle with Elantra 3D model', () {
       final hyundai = ActiveCarModel.sampleHyundai();
       expect(hyundai.make, 'Hyundai');
       expect(hyundai.model, 'Elantra');
       expect(hyundai.year, 2022);
       expect(hyundai.displayName, 'Hyundai Elantra 2022');
-      expect(hyundai.effective3dModel, contains('lamborghini'));
+      expect(hyundai.effective3dModel, contains('elantra'));
     });
 
-    test('sampleFleet contains all 5 vehicles with corresponding 3D models', () {
+    test('sampleFleet contains all vehicles with corresponding 3D models', () {
       final fleet = ActiveCarModel.sampleFleet();
-      expect(fleet.length, 5);
-      expect(fleet[0].effective3dModel, contains('lamborghini'));
-      expect(fleet[1].effective3dModel, contains('3d-car'));
-      expect(fleet[2].effective3dModel, contains('red-sports'));
-      expect(fleet[3].effective3dModel, contains('3d-sports-car'));
-      expect(fleet[4].effective3dModel, contains('police'));
+      expect(fleet.length, 9);
+      expect(fleet[0].effective3dModel, contains('elantra'));
+      expect(fleet[1].effective3dModel, contains('swift'));
+      expect(fleet[2].effective3dModel, contains('challenger'));
+      expect(fleet[3].effective3dModel, contains('charger'));
+      expect(fleet[4].effective3dModel, contains('lamborghini'));
     });
   });
 

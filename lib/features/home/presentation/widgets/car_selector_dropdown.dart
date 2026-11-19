@@ -256,6 +256,12 @@ class _BrandBadge extends StatelessWidget {
     if (lower.contains('ferrari')) {
       icon = Icons.local_fire_department_rounded;
       color = const Color(0xFFEF4444);
+    } else if (lower.contains('dodge')) {
+      icon = Icons.whatshot_rounded;
+      color = const Color(0xFFF97316);
+    } else if (lower.contains('suzuki')) {
+      icon = Icons.directions_car_filled_rounded;
+      color = const Color(0xFF06B6D4);
     } else if (lower.contains('porsche')) {
       icon = Icons.sports_motorsports_rounded;
       color = const Color(0xFFFF9E00);
@@ -268,6 +274,9 @@ class _BrandBadge extends StatelessWidget {
     } else if (lower.contains('lamborghini')) {
       icon = Icons.flash_on_rounded;
       color = AppColors.accentGold;
+    } else if (lower.contains('hyundai')) {
+      icon = Icons.directions_car_rounded;
+      color = const Color(0xFF38BDF8);
     }
 
     return Container(

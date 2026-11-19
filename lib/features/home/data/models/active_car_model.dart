@@ -112,7 +112,7 @@ class ActiveCarModel extends Equatable {
   /// Full display title (e.g. "Hyundai Elantra 2022").
   String get displayName => '$make $model $year';
 
-  /// Default mock vehicle matching the new official showcase screen.
+  /// Default mock vehicle matching the new official showcase screen (Hyundai Elantra).
   factory ActiveCarModel.sampleHyundai() {
     return const ActiveCarModel(
       id: 'car_elantra_2022',
@@ -125,6 +125,70 @@ class ActiveCarModel extends Equatable {
       nextOilOdometer: 40000,
       oilHealthPercent: 0.90,
       imageUrl: 'assets/images/hyundai_elantra_showcase.png',
+      model3dUrl: AppAssets.hyundaiElantra3d,
+    );
+  }
+
+  /// Suzuki Swift 1.2 GLX
+  factory ActiveCarModel.sampleSuzuki() {
+    return const ActiveCarModel(
+      id: 'car_suzuki_swift',
+      make: 'Suzuki',
+      model: 'Swift 1.2 GLX',
+      year: 2022,
+      plateLetters: 'س و ز',
+      plateNumbers: '5544',
+      currentOdometer: 28000,
+      nextOilOdometer: 35000,
+      oilHealthPercent: 0.85,
+      model3dUrl: AppAssets.suzukiSwift3d,
+    );
+  }
+
+  /// Dodge Challenger SRT Hellcat
+  factory ActiveCarModel.sampleDodgeChallenger() {
+    return const ActiveCarModel(
+      id: 'car_dodge_challenger',
+      make: 'Dodge',
+      model: 'Challenger Hellcat',
+      year: 2023,
+      plateLetters: 'د و ج',
+      plateNumbers: '7070',
+      currentOdometer: 19000,
+      nextOilOdometer: 25000,
+      oilHealthPercent: 0.91,
+      model3dUrl: AppAssets.dodgeChallengerHellcat3d,
+    );
+  }
+
+  /// Dodge Charger SRT Hellcat
+  factory ActiveCarModel.sampleDodgeCharger() {
+    return const ActiveCarModel(
+      id: 'car_dodge_charger',
+      make: 'Dodge',
+      model: 'Charger SRT',
+      year: 2023,
+      plateLetters: 'د و ج',
+      plateNumbers: '7979',
+      currentOdometer: 22000,
+      nextOilOdometer: 30000,
+      oilHealthPercent: 0.87,
+      model3dUrl: AppAssets.dodgeChargerHellcat3d,
+    );
+  }
+
+  /// Lamborghini Huracan STO (Blue Sports Car)
+  factory ActiveCarModel.sampleLamborghini() {
+    return const ActiveCarModel(
+      id: 'car_lamborghini_huracan',
+      make: 'Lamborghini',
+      model: 'Huracan STO',
+      year: 2023,
+      plateLetters: 'ل م ب',
+      plateNumbers: '1000',
+      currentOdometer: 8500,
+      nextOilOdometer: 15000,
+      oilHealthPercent: 0.96,
       model3dUrl: AppAssets.lamborghiniHuracan3d,
     );
   }
@@ -197,6 +261,10 @@ class ActiveCarModel extends Equatable {
   static List<ActiveCarModel> sampleFleet() {
     return [
       ActiveCarModel.sampleHyundai(),
+      ActiveCarModel.sampleSuzuki(),
+      ActiveCarModel.sampleDodgeChallenger(),
+      ActiveCarModel.sampleDodgeCharger(),
+      ActiveCarModel.sampleLamborghini(),
       ActiveCarModel.sample(),
       ActiveCarModel.sampleFerrari(),
       ActiveCarModel.samplePorsche(),
