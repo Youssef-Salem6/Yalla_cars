@@ -170,7 +170,8 @@ void main() {
       expect(find.text('عداد الكيلومترات'), findsOneWidget);
       expect(find.text('طلب ونش (SOS)'), findsOneWidget);
       expect(find.text('قطع الغيار'), findsOneWidget);
-      expect(find.text('إضافة عربية'), findsOneWidget);
+      expect(find.text('إضافة'), findsOneWidget);
+      expect(find.text('عربية'), findsOneWidget);
       expect(find.text('مقارنة السيارات'), findsOneWidget);
     });
   });

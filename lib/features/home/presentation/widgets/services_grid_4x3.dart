@@ -8,6 +8,12 @@ import '../../../../core/theme/text_styles.dart';
 import '../../../../core/utils/localization_extension.dart';
 import '../../data/models/active_car_model.dart';
 
+enum ServiceCardVariant {
+  standard,
+  emergencySos,
+  addCar,
+}
+
 class ServicesGrid4x3 extends StatelessWidget {
   final ActiveCarModel car;
   final ValueChanged<int>? onOdometerUpdated;
@@ -25,37 +31,20 @@ class ServicesGrid4x3 extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final defaultIconColor = isDark ? Colors.white : AppColors.primaryNavy;
-    final defaultTextColor = isDark ? Colors.white : AppColors.textPrimaryLight;
-    final cardBg = isDark ? AppColors.darkSurface : AppColors.backgroundWhite;
-    final cardBorder = isDark ? const Color(0xFF223145) : AppColors.borderLight;
-
-    // SOS card theme colors
-    final sosBg = isDark ? const Color(0xFF4D141A) : const Color(0xFFFEF2F2);
-    final sosBorder = AppColors.emergencyRed;
-    final sosIconColor = isDark ? Colors.white : AppColors.emergencyRed;
-    final sosTextColor = isDark ? Colors.white : const Color(0xFFDC2626);
-
-    // Add Car card theme colors
-    final addCarBg = isDark ? const Color(0xFF38260D) : const Color(0xFFFEF9C3);
-    final addCarBorder = AppColors.accentGold;
-    final addCarColor = isDark ? AppColors.accentGold : const Color(0xFFB45309);
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 14.w),
       child: Column(
         children: [
-          // Row 1: AI Car, كتالوج العربية, الصيانة, عداد الكيلومترات
+          // Row 1: AI Car تشخيص الأعطال | كتالوج العربية | الصيانة | عداد الكيلومترات
           Row(
             children: [
               _buildServiceCard(
                 title: 'home.service_ai_doctor_short'.trOr('تشخيص الأعطال'),
                 subTitle: 'AI Car',
                 icon: Icons.memory_rounded,
-                iconColor: const Color(0xFF0284C7),
+                iconColor: const Color(0xFF38BDF8),
                 isDark: isDark,
-                backgroundColor: cardBg,
-                borderColor: cardBorder,
-                textColor: defaultTextColor,
                 onTap: () {
                   HapticFeedback.lightImpact();
                   context.push(RouteNames.aiDoctor);
@@ -65,11 +54,8 @@ class ServicesGrid4x3 extends StatelessWidget {
               _buildServiceCard(
                 title: 'home.service_catalog'.trOr('كتالوج العربية'),
                 icon: Icons.menu_book_rounded,
-                iconColor: const Color(0xFF2563EB),
+                iconColor: const Color(0xFF93C5FD),
                 isDark: isDark,
-                backgroundColor: cardBg,
-                borderColor: cardBorder,
-                textColor: defaultTextColor,
                 onTap: () {
                   HapticFeedback.lightImpact();
                   context.push(RouteNames.carCatalog);
@@ -79,11 +65,8 @@ class ServicesGrid4x3 extends StatelessWidget {
               _buildServiceCard(
                 title: 'home.service_maintenance_short'.trOr('الصيانة'),
                 icon: Icons.build_rounded,
-                iconColor: const Color(0xFF0284C7),
+                iconColor: const Color(0xFF38BDF8),
                 isDark: isDark,
-                backgroundColor: cardBg,
-                borderColor: cardBorder,
-                textColor: defaultTextColor,
                 onTap: () {
                   HapticFeedback.lightImpact();
                   context.push(RouteNames.map);
@@ -95,9 +78,6 @@ class ServicesGrid4x3 extends StatelessWidget {
                 icon: Icons.speed_rounded,
                 iconColor: defaultIconColor,
                 isDark: isDark,
-                backgroundColor: cardBg,
-                borderColor: cardBorder,
-                textColor: defaultTextColor,
                 onTap: () => _showOdometerUpdateDialog(context),
               ),
             ],
@@ -105,7 +85,7 @@ class ServicesGrid4x3 extends StatelessWidget {
 
           SizedBox(height: 8.h),
 
-          // Row 2: سجل الصيانة, طلب ونش (SOS), قطع الغيار, مراكز الخدمة
+          // Row 2: سجل الصيانة | طلب ونش (SOS) | قطع الغيار | مراكز الخدمة
           Row(
             children: [
               _buildServiceCard(
@@ -113,9 +93,6 @@ class ServicesGrid4x3 extends StatelessWidget {
                 icon: Icons.assignment_rounded,
                 iconColor: defaultIconColor,
                 isDark: isDark,
-                backgroundColor: cardBg,
-                borderColor: cardBorder,
-                textColor: defaultTextColor,
                 onTap: () {
                   HapticFeedback.lightImpact();
                   context.go(RouteNames.garage);
@@ -126,12 +103,9 @@ class ServicesGrid4x3 extends StatelessWidget {
               _buildServiceCard(
                 title: 'home.service_tow_sos'.trOr('طلب ونش (SOS)'),
                 icon: Icons.car_crash_rounded,
-                iconColor: sosIconColor,
-                backgroundColor: sosBg,
-                borderColor: sosBorder,
-                textColor: sosTextColor,
-                isHighlighted: true,
+                iconColor: const Color(0xFFFCA5A5),
                 isDark: isDark,
+                variant: ServiceCardVariant.emergencySos,
                 onTap: () {
                   HapticFeedback.heavyImpact();
                   context.push(RouteNames.towTruckSos);
@@ -143,9 +117,6 @@ class ServicesGrid4x3 extends StatelessWidget {
                 icon: Icons.settings_suggest_rounded,
                 iconColor: defaultIconColor,
                 isDark: isDark,
-                backgroundColor: cardBg,
-                borderColor: cardBorder,
-                textColor: defaultTextColor,
                 onTap: () {
                   HapticFeedback.lightImpact();
                   context.push(RouteNames.marketplaces);
@@ -157,9 +128,6 @@ class ServicesGrid4x3 extends StatelessWidget {
                 icon: Icons.location_on_rounded,
                 iconColor: defaultIconColor,
                 isDark: isDark,
-                backgroundColor: cardBg,
-                borderColor: cardBorder,
-                textColor: defaultTextColor,
                 onTap: () {
                   HapticFeedback.lightImpact();
                   context.push(RouteNames.map);
@@ -170,19 +138,16 @@ class ServicesGrid4x3 extends StatelessWidget {
 
           SizedBox(height: 8.h),
 
-          // Row 3: إضافة عربية, بيع العربية, تقييم السعر, مقارنة السيارات
+          // Row 3: إضافة عربية | بيع العربية | تقييم السعر | مقارنة السيارات
           Row(
             children: [
               // SPECIAL GOLD ADD CAR CARD
               _buildServiceCard(
                 title: 'home.service_add_car'.trOr('إضافة عربية'),
                 icon: Icons.balance_rounded,
-                iconColor: addCarColor,
-                backgroundColor: addCarBg,
-                borderColor: addCarBorder,
-                textColor: addCarColor,
-                isHighlighted: true,
+                iconColor: const Color(0xFFFF9E0B),
                 isDark: isDark,
+                variant: ServiceCardVariant.addCar,
                 onTap: () {
                   HapticFeedback.mediumImpact();
                   if (onAddCarTap != null) {
@@ -198,9 +163,6 @@ class ServicesGrid4x3 extends StatelessWidget {
                 icon: Icons.directions_car_rounded,
                 iconColor: defaultIconColor,
                 isDark: isDark,
-                backgroundColor: cardBg,
-                borderColor: cardBorder,
-                textColor: defaultTextColor,
                 onTap: () {
                   HapticFeedback.lightImpact();
                   context.push(RouteNames.marketplaces);
@@ -212,9 +174,6 @@ class ServicesGrid4x3 extends StatelessWidget {
                 icon: Icons.sell_rounded,
                 iconColor: defaultIconColor,
                 isDark: isDark,
-                backgroundColor: cardBg,
-                borderColor: cardBorder,
-                textColor: defaultTextColor,
                 onTap: () {
                   HapticFeedback.lightImpact();
                   context.push(RouteNames.marketplaces);
@@ -226,9 +185,6 @@ class ServicesGrid4x3 extends StatelessWidget {
                 icon: Icons.balance_rounded,
                 iconColor: defaultIconColor,
                 isDark: isDark,
-                backgroundColor: cardBg,
-                borderColor: cardBorder,
-                textColor: defaultTextColor,
                 onTap: () {
                   HapticFeedback.lightImpact();
                   context.push(RouteNames.carCatalog);
@@ -248,81 +204,272 @@ class ServicesGrid4x3 extends StatelessWidget {
     required Color iconColor,
     required VoidCallback onTap,
     required bool isDark,
-    Color? backgroundColor,
-    Color? borderColor,
-    Color? textColor,
-    bool isHighlighted = false,
+    ServiceCardVariant variant = ServiceCardVariant.standard,
   }) {
-    final bg = backgroundColor ?? (isDark ? AppColors.darkSurface : AppColors.backgroundWhite);
-    final border = borderColor ?? (isDark ? const Color(0xFF223145) : AppColors.borderLight);
+    // 1. Ambient back-glow shadows ("الخيالات البيضه الي ورا")
+    final List<BoxShadow> shadows;
+    // 2. Specular rim gradient ("لمعه في حواف الكارد")
+    final Gradient borderGradient;
+    // 3. Inner glassy card surface
+    final Gradient surfaceGradient;
+
+    switch (variant) {
+      case ServiceCardVariant.emergencySos:
+        shadows = isDark
+            ? [
+                BoxShadow(
+                  color: const Color(0xFFEF4444).withValues(alpha: 0.35),
+                  blurRadius: 18,
+                  spreadRadius: 1.5,
+                  offset: const Offset(0, 2),
+                ),
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.50),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : [
+                BoxShadow(
+                  color: const Color(0xFFEF4444).withValues(alpha: 0.15),
+                  blurRadius: 12,
+                  offset: const Offset(0, 3),
+                ),
+              ];
+
+        borderGradient = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFFFCA5A5), // Crisp coral specular sheen at top-left
+            Color(0xFFEF4444),
+            Color(0xFF7F1D1D),
+          ],
+          stops: [0.0, 0.45, 1.0],
+        );
+
+        surfaceGradient = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: isDark
+              ? const [
+                  Color(0xFF4A141A),
+                  Color(0xFF24080C),
+                ]
+              : const [
+                  Color(0xFFFEE2E2),
+                  Color(0xFFFECACA),
+                ],
+        );
+        break;
+
+      case ServiceCardVariant.addCar:
+        shadows = isDark
+            ? [
+                BoxShadow(
+                  color: const Color(0xFFFF9E0B).withValues(alpha: 0.30),
+                  blurRadius: 18,
+                  spreadRadius: 1.5,
+                  offset: const Offset(0, 2),
+                ),
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.50),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : [
+                BoxShadow(
+                  color: const Color(0xFFFF9E0B).withValues(alpha: 0.15),
+                  blurRadius: 12,
+                  offset: const Offset(0, 3),
+                ),
+              ];
+
+        borderGradient = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFFFDE68A), // Crisp gold specular sheen at top-left
+            Color(0xFFFF9E0B),
+            Color(0xFF78350F),
+          ],
+          stops: [0.0, 0.45, 1.0],
+        );
+
+        surfaceGradient = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: isDark
+              ? const [
+                  Color(0xFF38220D),
+                  Color(0xFF1C1106),
+                ]
+              : const [
+                  Color(0xFFFEF3C7),
+                  Color(0xFFFDE68A),
+                ],
+        );
+        break;
+
+      case ServiceCardVariant.standard:
+        shadows = isDark
+            ? [
+                // Soft white misty halo ("الخيالات البيضه الي ورا")
+                BoxShadow(
+                  color: Colors.white.withValues(alpha: 0.08),
+                  blurRadius: 16,
+                  spreadRadius: 1,
+                  offset: const Offset(0, 1),
+                ),
+                // Subtle cyan ambient depth
+                BoxShadow(
+                  color: const Color(0xFF38BDF8).withValues(alpha: 0.04),
+                  blurRadius: 20,
+                  spreadRadius: 0,
+                ),
+                // Bottom elevation shadow
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.45),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+                BoxShadow(
+                  color: AppColors.primaryNavy.withValues(alpha: 0.03),
+                  blurRadius: 16,
+                  spreadRadius: 1,
+                ),
+              ];
+
+        borderGradient = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isDark
+              ? [
+                  Colors.white.withValues(alpha: 0.45), // Bright glossy highlight at top-left
+                  Colors.white.withValues(alpha: 0.18),
+                  const Color(0xFF38BDF8).withValues(alpha: 0.14),
+                  Colors.white.withValues(alpha: 0.04), // Fades to bottom-right
+                ]
+              : [
+                  Colors.white,
+                  AppColors.borderLight,
+                  const Color(0xFFCBD5E1),
+                ],
+          stops: const [0.0, 0.35, 0.70, 1.0],
+        );
+
+        surfaceGradient = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: isDark
+              ? const [
+                  Color(0xFF182637), // Upper dark glass surface
+                  Color(0xFF0D1520), // Lower carbon surface
+                ]
+              : const [
+                  Colors.white,
+                  Color(0xFFF8FAFC),
+                ],
+        );
+        break;
+    }
 
     return Expanded(
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12.r),
-          splashColor: (borderColor ?? AppColors.accentGold).withValues(alpha: 0.15),
+          borderRadius: BorderRadius.circular(16.r),
+          splashColor: Colors.white.withValues(alpha: 0.12),
+          highlightColor: Colors.transparent,
           child: Container(
-            height: 76.h,
-            padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 6.h),
+            height: 78.h,
             decoration: BoxDecoration(
-              color: bg,
-              borderRadius: BorderRadius.circular(12.r),
-              border: Border.all(
-                color: border,
-                width: isHighlighted ? 1.5 : 1.0,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(
-                    alpha: isDark ? (isHighlighted ? 0.4 : 0.2) : (isHighlighted ? 0.08 : 0.04),
-                  ),
-                  blurRadius: isHighlighted ? 8 : 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              borderRadius: BorderRadius.circular(16.r),
+              boxShadow: shadows,
+              gradient: borderGradient, // Outer specular glossy rim ("لمعه في حواف الكارد")
             ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Icon(
-                  icon,
-                  color: iconColor,
-                  size: 22.sp,
-                ),
-                SizedBox(height: 5.h),
-                if (subTitle != null) ...[
-                  Text(
-                    subTitle,
-                    style: TextStyle(
-                      fontFamily: 'Cairo',
-                      color: iconColor,
-                      fontSize: 9.sp,
-                      fontWeight: FontWeight.bold,
-                      height: 1.0,
+            child: Container(
+              margin: const EdgeInsets.all(1.2), // Creates 1.2px glossy gradient border
+              padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 5.h),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(15.r),
+                gradient: surfaceGradient,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Icon(
+                    icon,
+                    color: iconColor,
+                    size: 22.sp,
+                  ),
+                  SizedBox(height: 3.h),
+                  if (subTitle != null) ...[
+                    Text(
+                      subTitle,
+                      style: TextStyle(
+                        fontFamily: 'Cairo',
+                        color: isDark ? Colors.white : AppColors.primaryNavy,
+                        fontSize: 9.sp,
+                        fontWeight: FontWeight.bold,
+                        height: 1.0,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: 2.h),
+                    SizedBox(height: 1.h),
+                  ],
+                  if (variant == ServiceCardVariant.addCar) ...[
+                    Text(
+                      'إضافة',
+                      style: TextStyle(
+                        fontFamily: 'Cairo',
+                        color: isDark ? Colors.white : AppColors.primaryNavy,
+                        fontSize: 10.sp,
+                        fontWeight: FontWeight.bold,
+                        height: 1.1,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    Text(
+                      'عربية',
+                      style: TextStyle(
+                        fontFamily: 'Cairo',
+                        color: const Color(0xFFFF9E0B),
+                        fontSize: 10.sp,
+                        fontWeight: FontWeight.bold,
+                        height: 1.1,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ] else ...[
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontFamily: 'Cairo',
+                        color: isDark ? Colors.white : AppColors.textPrimaryLight,
+                        fontSize: 9.5.sp,
+                        fontWeight: FontWeight.w600,
+                        height: 1.15,
+                      ),
+                      maxLines: subTitle != null ? 1 : 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ],
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontFamily: 'Cairo',
-                    color: textColor ?? (isDark ? Colors.white : AppColors.textPrimaryLight),
-                    fontSize: 10.sp,
-                    fontWeight: isHighlighted ? FontWeight.bold : FontWeight.w600,
-                    height: 1.15,
-                  ),
-                  maxLines: subTitle != null ? 1 : 2,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                ),
-              ],
+              ),
             ),
           ),
         ),
