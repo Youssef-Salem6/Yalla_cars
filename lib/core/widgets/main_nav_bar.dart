@@ -34,7 +34,7 @@ class MainNavBar extends StatelessWidget {
       activeIcon: Icons.home_rounded,
     ),
     MainNavBarItem(
-      label: 'tabs.my_car'.trOr('عربيتي'),
+      label: 'tabs.my_car'.trOr('عربياتي'),
       icon: Icons.directions_car_outlined,
       activeIcon: Icons.directions_car_rounded,
     ),
@@ -45,7 +45,7 @@ class MainNavBar extends StatelessWidget {
     ),
     MainNavBarItem(
       label: 'tabs.services'.trOr('الخدمات'),
-      icon: Icons.grid_view_outlined,
+      icon: Icons.grid_view_rounded,
       activeIcon: Icons.grid_view_rounded,
     ),
     MainNavBarItem(
@@ -59,93 +59,174 @@ class MainNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final items = _getItems();
+    final navBgColor = isDark ? const Color(0xFF0C131D) : AppColors.backgroundWhite;
+    final navBorderColor = isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.borderLight;
+    final activeGold = isDark ? const Color(0xFFFF9E0B) : const Color(0xFFD97706);
 
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? AppColors.primaryNavy : AppColors.backgroundWhite,
-        border: Border(
-          top: BorderSide(
-            color: isDark ? AppColors.borderDark : AppColors.borderLight,
-            width: 1.0,
-          ),
-        ),
+        color: navBgColor,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.06),
-            blurRadius: 16,
-            offset: const Offset(0, -4),
+            color: Colors.black.withValues(alpha: isDark ? 0.50 : 0.08),
+            blurRadius: 24,
+            offset: const Offset(0, -6),
           ),
         ],
       ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 64.h,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: List.generate(items.length, (index) {
-              final item = items[index];
-              final isSelected = index == selectedIndex;
+      child: ClipRRect(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+        child: Container(
+          decoration: BoxDecoration(
+            color: navBgColor,
+            border: Border(
+              top: BorderSide(
+                color: navBorderColor,
+                width: 1.0,
+              ),
+            ),
+          ),
+          child: SafeArea(
+            top: false,
+            child: SizedBox(
+              height: 66.0,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: List.generate(items.length, (index) {
+                  final item = items[index];
+                  final isSelected = index == selectedIndex;
 
-              return Expanded(
-                child: InkWell(
-                  onTap: () {
-                    if (!isSelected) {
-                      HapticFeedback.selectionClick();
-                      onTabSelected(index);
-                    }
-                  },
-                  splashColor: Colors.transparent,
-                  highlightColor: Colors.transparent,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        curve: Curves.easeOutCubic,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 14.w,
-                          vertical: 4.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? AppColors.accentGold.withValues(alpha: 0.16)
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(12.r),
-                        ),
-                        child: Icon(
-                          isSelected ? item.activeIcon : item.icon,
-                          size: 24.sp,
-                          color: isSelected
-                              ? AppColors.accentGold
-                              : (isDark
-                                  ? AppColors.textSecondaryDark
-                                  : AppColors.textSecondaryLight),
+                  return Expanded(
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: () {
+                          if (!isSelected) {
+                            HapticFeedback.selectionClick();
+                            onTabSelected(index);
+                          }
+                        },
+                        splashColor: Colors.transparent,
+                        highlightColor: Colors.transparent,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            // 1. Top Glowing Accent Line
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 250),
+                              curve: Curves.easeOutCubic,
+                              height: 2.5,
+                              width: isSelected ? 36.0 : 0.0,
+                              decoration: BoxDecoration(
+                                color: isSelected ? activeGold : Colors.transparent,
+                                borderRadius: BorderRadius.circular(2.0),
+                                boxShadow: isSelected
+                                    ? [
+                                        BoxShadow(
+                                          color: activeGold.withValues(alpha: 0.90),
+                                          blurRadius: 8,
+                                          spreadRadius: 1.0,
+                                        ),
+                                      ]
+                                    : null,
+                              ),
+                            ),
+
+                            // 2. Center Icon with Ambient Glow / Blur Aura
+                            SizedBox(
+                              width: 44.0,
+                              height: 38.0,
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  // Glowing Blur Halo
+                                  AnimatedOpacity(
+                                    opacity: isSelected ? 1.0 : 0.0,
+                                    duration: const Duration(milliseconds: 250),
+                                    curve: Curves.easeOutCubic,
+                                    child: Container(
+                                      width: 40.0,
+                                      height: 40.0,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        gradient: RadialGradient(
+                                          colors: [
+                                            activeGold.withValues(alpha: isDark ? 0.45 : 0.28),
+                                            activeGold.withValues(alpha: isDark ? 0.22 : 0.12),
+                                            activeGold.withValues(alpha: 0.03),
+                                            Colors.transparent,
+                                          ],
+                                          stops: const [0.0, 0.45, 0.75, 1.0],
+                                        ),
+                                        boxShadow: isDark
+                                            ? [
+                                                BoxShadow(
+                                                  color: activeGold.withValues(alpha: 0.38),
+                                                  blurRadius: 20,
+                                                  spreadRadius: 2,
+                                                ),
+                                                BoxShadow(
+                                                  color: activeGold.withValues(alpha: 0.22),
+                                                  blurRadius: 10,
+                                                  spreadRadius: 1,
+                                                ),
+                                              ]
+                                            : [
+                                                BoxShadow(
+                                                  color: activeGold.withValues(alpha: 0.18),
+                                                  blurRadius: 12,
+                                                  spreadRadius: 1,
+                                                ),
+                                              ],
+                                      ),
+                                    ),
+                                  ),
+
+                                  // Foreground Icon
+                                  Icon(
+                                    isSelected ? item.activeIcon : item.icon,
+                                    size: 24.0,
+                                    color: isSelected
+                                        ? activeGold
+                                        : (isDark
+                                            ? Colors.white.withValues(alpha: 0.72)
+                                            : AppColors.textSecondaryLight),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            // 3. Label Text
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 6.0),
+                              child: Text(
+                                item.label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTextStyles.labelSmall.copyWith(
+                                  fontFamily: 'Cairo',
+                                  fontSize: 10.5,
+                                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                                  color: isSelected
+                                      ? (isDark ? Colors.white : AppColors.primaryNavy)
+                                      : (isDark
+                                          ? Colors.white.withValues(alpha: 0.70)
+                                          : AppColors.textSecondaryLight),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      SizedBox(height: 2.h),
-                      Text(
-                        item.label,
-                        style: AppTextStyles.labelSmall.copyWith(
-                          fontSize: 10.sp,
-                          fontWeight:
-                              isSelected ? FontWeight.bold : FontWeight.w500,
-                          color: isSelected
-                              ? AppColors.accentGold
-                              : (isDark
-                                  ? AppColors.textSecondaryDark
-                                  : AppColors.textSecondaryLight),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }),
+                    ),
+                  );
+                }),
+              ),
+            ),
           ),
         ),
       ),
     );
   }
 }
-
