@@ -91,8 +91,11 @@ class CarSelectorDropdown extends StatelessWidget {
       ),
       builder: (ctx) {
         return SafeArea(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 24.h),
+          child: Container(
+            constraints: BoxConstraints(
+              maxHeight: 0.75.sh,
+            ),
+            padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 16.h),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -108,7 +111,7 @@ class CarSelectorDropdown extends StatelessWidget {
                     ),
                   ),
                 ),
-                SizedBox(height: 18.h),
+                SizedBox(height: 14.h),
 
                 // Sheet Header
                 Row(
@@ -128,82 +131,103 @@ class CarSelectorDropdown extends StatelessWidget {
                     ),
                   ],
                 ),
-                SizedBox(height: 12.h),
+                SizedBox(height: 10.h),
 
-                // List of Vehicles
-                ...availableCars.map((car) {
-                  final isSelected = car.id == activeCar.id;
-                  return Container(
-                    margin: EdgeInsets.only(bottom: 10.h),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? AppColors.accentGold.withValues(alpha: 0.12)
-                          : AppColors.darkCard,
-                      borderRadius: BorderRadius.circular(14.r),
-                      border: Border.all(
-                        color: isSelected ? AppColors.accentGold : const Color(0xFF283548),
-                        width: isSelected ? 1.5 : 1.0,
-                      ),
-                    ),
-                    child: ListTile(
-                      contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 4.h),
-                      leading: _BrandBadge(make: car.make, size: 28.r),
-                      title: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              car.displayName,
-                              style: TextStyle(
-                                color: isSelected ? AppColors.accentGold : Colors.white,
-                                fontSize: 14.sp,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                // Scrollable List of Vehicles
+                Flexible(
+                  child: ListView.builder(
+                    shrinkWrap: true,
+                    physics: const BouncingScrollPhysics(),
+                    itemCount: availableCars.length,
+                    itemBuilder: (context, index) {
+                      final car = availableCars[index];
+                      final isSelected = car.id == activeCar.id;
+
+                      return Container(
+                        margin: EdgeInsets.only(bottom: 10.h),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? AppColors.accentGold.withValues(alpha: 0.12)
+                              : AppColors.darkCard,
+                          borderRadius: BorderRadius.circular(14.r),
+                          border: Border.all(
+                            color: isSelected
+                                ? AppColors.accentGold
+                                : const Color(0xFF283548),
+                            width: isSelected ? 1.5 : 1.0,
                           ),
-                          Container(
-                            padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? AppColors.accentGold.withValues(alpha: 0.2)
-                                  : Colors.white10,
-                              borderRadius: BorderRadius.circular(6.r),
-                              border: Border.all(
-                                color: isSelected ? AppColors.accentGold : Colors.white24,
-                                width: 0.8,
-                              ),
-                            ),
-                            child: Text(
-                              '3D Live',
-                              style: TextStyle(
-                                color: isSelected ? AppColors.accentGold : Colors.white70,
-                                fontSize: 10.sp,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      subtitle: Text(
-                        '${car.plateNumber} • ${car.currentOdometer} ${'common.km'.trOr('كم')}',
-                        style: TextStyle(
-                          color: Colors.white60,
-                          fontSize: 12.sp,
                         ),
-                      ),
-                      trailing: isSelected
-                          ? const Icon(Icons.check_circle_rounded, color: AppColors.accentGold)
-                          : null,
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        Navigator.pop(ctx);
-                        onCarSelected(car);
-                      },
-                    ),
-                  );
-                }),
+                        child: ListTile(
+                          contentPadding: EdgeInsets.symmetric(
+                              horizontal: 14.w, vertical: 4.h),
+                          leading: _BrandBadge(make: car.make, size: 28.r),
+                          title: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  car.displayName,
+                                  style: TextStyle(
+                                    color: isSelected
+                                        ? AppColors.accentGold
+                                        : Colors.white,
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: 6.w, vertical: 2.h),
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? AppColors.accentGold
+                                          .withValues(alpha: 0.2)
+                                      : Colors.white10,
+                                  borderRadius: BorderRadius.circular(6.r),
+                                  border: Border.all(
+                                    color: isSelected
+                                        ? AppColors.accentGold
+                                        : Colors.white24,
+                                    width: 0.8,
+                                  ),
+                                ),
+                                child: Text(
+                                  '3D Live',
+                                  style: TextStyle(
+                                    color: isSelected
+                                        ? AppColors.accentGold
+                                        : Colors.white70,
+                                    fontSize: 10.sp,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          subtitle: Text(
+                            '${car.plateNumber} • ${car.currentOdometer} ${'common.km'.trOr('كم')}',
+                            style: TextStyle(
+                              color: Colors.white60,
+                              fontSize: 12.sp,
+                            ),
+                          ),
+                          trailing: isSelected
+                              ? const Icon(Icons.check_circle_rounded,
+                                  color: AppColors.accentGold)
+                              : null,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            Navigator.pop(ctx);
+                            onCarSelected(car);
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                ),
 
-                SizedBox(height: 8.h),
+                SizedBox(height: 10.h),
 
                 // Add Vehicle Button
                 OutlinedButton.icon(
@@ -213,7 +237,8 @@ class CarSelectorDropdown extends StatelessWidget {
                       onAddCarTap!();
                     }
                   },
-                  icon: const Icon(Icons.add_rounded, color: AppColors.accentGold),
+                  icon: const Icon(Icons.add_rounded,
+                      color: AppColors.accentGold),
                   label: Text(
                     'home.service_add_car'.trOr('إضافة عربية جديدة'),
                     style: TextStyle(
@@ -223,7 +248,8 @@ class CarSelectorDropdown extends StatelessWidget {
                     ),
                   ),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: AppColors.accentGold, width: 1.5),
+                    side: const BorderSide(
+                        color: AppColors.accentGold, width: 1.5),
                     padding: EdgeInsets.symmetric(vertical: 12.h),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12.r),
