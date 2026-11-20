@@ -2,6 +2,7 @@
 abstract final class RouteNames {
   // 5 Persistent Bottom Navigation Tabs
   static const String home = '/home';
+  static const String showroom = '/showroom';
   static const String map = '/map';
   static const String garage = '/garage';
   static const String requests = '/requests';

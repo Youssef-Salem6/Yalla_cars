@@ -21,7 +21,8 @@ import '../../features/marketplaces/presentation/cubit/marketplaces_cubit.dart';
 import '../../features/marketplaces/presentation/pages/marketplaces_page.dart';
 import '../../features/my_garage/presentation/cubit/my_garage_cubit.dart';
 import '../../features/my_garage/presentation/pages/ai_doctor_page.dart';
-import '../../features/my_garage/presentation/pages/my_garage_page.dart';
+import '../../features/showroom/presentation/cubit/showroom_cubit.dart';
+import '../../features/showroom/presentation/pages/showroom_page.dart';
 import '../../features/tow_truck/presentation/cubit/tow_truck_cubit.dart';
 import '../../features/tow_truck/presentation/pages/requests_bookings_page.dart';
 import '../../features/tow_truck/presentation/pages/tow_sos_page.dart';
@@ -72,11 +73,20 @@ abstract final class AppRouter {
               ),
             ),
             GoRoute(
+              path: RouteNames.showroom,
+              pageBuilder: (context, state) => NoTransitionPage(
+                child: BlocProvider(
+                  create: (_) => sl<ShowroomCubit>()..loadShowroom(),
+                  child: const ShowroomPage(),
+                ),
+              ),
+            ),
+            GoRoute(
               path: RouteNames.garage,
               pageBuilder: (context, state) => NoTransitionPage(
                 child: BlocProvider(
-                  create: (_) => sl<MyGarageCubit>(),
-                  child: const MyGaragePage(),
+                  create: (_) => sl<ShowroomCubit>()..loadShowroom(),
+                  child: const ShowroomPage(),
                 ),
               ),
             ),
@@ -205,13 +215,17 @@ class _MainShellScaffold extends StatelessWidget {
 
   static const List<String> _tabRoutes = [
     RouteNames.home,
-    RouteNames.garage,
+    RouteNames.showroom,
     RouteNames.map,
     RouteNames.requests,
     RouteNames.profile,
   ];
 
   int _resolveIndex() {
+    if (currentPath.startsWith(RouteNames.showroom) ||
+        currentPath.startsWith(RouteNames.garage)) {
+      return 1;
+    }
     final idx = _tabRoutes.indexWhere((route) => currentPath.startsWith(route));
     return idx >= 0 ? idx : 0;
   }
