@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/utils/localization_extension.dart';
+import '../../../../core/widgets/loading_indicator.dart';
 import '../../domain/entities/brand_entity.dart';
+import 'all_brands_sheet.dart';
 
 class TopBrandsBar extends StatelessWidget {
   final List<BrandEntity> brands;
@@ -23,6 +26,16 @@ class TopBrandsBar extends StatelessWidget {
   Widget build(BuildContext context) {
     if (brands.isEmpty) return const SizedBox.shrink();
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isArabic =
+        (Localizations.maybeLocaleOf(context)?.languageCode ?? 'ar') == 'ar';
+
+    final textPrimary = isDark ? Colors.white : const Color(0xFF0F172A);
+    final textSecondary = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final goldColor = isDark ? AppColors.accentGold : const Color(0xFFD97706);
+    final bgCard = isDark ? const Color(0xFF141D28) : Colors.white;
+    final borderCard = isDark ? const Color(0xFF222F3E) : const Color(0xFFE2E8F0);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -35,50 +48,64 @@ class TopBrandsBar extends StatelessWidget {
                 width: 3.5.w,
                 height: 16.h,
                 decoration: BoxDecoration(
-                  color: AppColors.accentGold,
+                  color: goldColor,
                   borderRadius: BorderRadius.circular(2.r),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.accentGold.withValues(alpha: 0.6),
+                      color: goldColor.withValues(alpha: 0.6),
                       blurRadius: 6,
                     ),
                   ],
                 ),
               ),
               SizedBox(width: 8.w),
-              Text(
-                'الماركات والشركات',
-                style: TextStyle(
-                  fontFamily: 'Cairo',
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14.sp,
+              Expanded(
+                child: Text(
+                  'showroom.brands'.trOr('الماركات والشركات'),
+                  style: TextStyle(
+                    fontFamily: 'Cairo',
+                    color: textPrimary,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14.sp,
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const Spacer(),
               InkWell(
                 onTap: () {
                   HapticFeedback.lightImpact();
                   onSeeAll();
+                  AllBrandsSheet.show(
+                    context,
+                    brands: brands,
+                    selectedSlug: selectedSlug,
+                    onSelect: onSelect,
+                  );
                 },
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'عرض الكل',
-                      style: TextStyle(
-                        fontFamily: 'Cairo',
-                        color: const Color(0xFF94A3B8),
-                        fontSize: 11.sp,
-                        fontWeight: FontWeight.w500,
+                borderRadius: BorderRadius.circular(8.r),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'showroom.see_all'.trOr('عرض الكل'),
+                        style: TextStyle(
+                          fontFamily: 'Cairo',
+                          color: textSecondary,
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                    Icon(
-                      Icons.chevron_left_rounded,
-                      color: const Color(0xFF94A3B8),
-                      size: 16.sp,
-                    ),
-                  ],
+                      Icon(
+                        isArabic
+                            ? Icons.chevron_left_rounded
+                            : Icons.chevron_right_rounded,
+                        color: textSecondary,
+                        size: 16.sp,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -99,6 +126,11 @@ class TopBrandsBar extends StatelessWidget {
               final brand = brands[index];
               final isSelected = brand.slug == selectedSlug;
 
+              final cardBg = isSelected
+                  ? (isDark ? const Color(0xFF1B2433) : const Color(0xFFFFFBEB))
+                  : bgCard;
+              final cardBorder = isSelected ? goldColor : borderCard;
+
               return InkWell(
                 onTap: () {
                   HapticFeedback.selectionClick();
@@ -114,28 +146,23 @@ class TopBrandsBar extends StatelessWidget {
                     vertical: 6.h,
                   ),
                   decoration: BoxDecoration(
-                    color: isSelected
-                        ? const Color(0xFF1B2433)
-                        : const Color(0xFF141D28),
+                    color: cardBg,
                     borderRadius: BorderRadius.circular(16.r),
                     border: Border.all(
-                      color: isSelected
-                          ? AppColors.accentGold
-                          : const Color(0xFF222F3E),
+                      color: cardBorder,
                       width: isSelected ? 1.5 : 1.0,
                     ),
                     boxShadow: isSelected
                         ? [
                             BoxShadow(
-                              color:
-                                  AppColors.accentGold.withValues(alpha: 0.35),
+                              color: goldColor.withValues(alpha: 0.35),
                               blurRadius: 12,
                               spreadRadius: 1,
                             ),
                           ]
                         : [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.3),
+                              color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.05),
                               blurRadius: 6,
                               offset: const Offset(0, 2),
                             ),
@@ -151,33 +178,42 @@ class TopBrandsBar extends StatelessWidget {
                         padding: const EdgeInsets.all(3),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Colors.white.withValues(alpha: 0.06),
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.08)
+                              : const Color(0xFFF1F5F9),
                         ),
                         child: CachedNetworkImage(
                           imageUrl: brand.logo,
                           fit: BoxFit.contain,
                           placeholder: (context, url) => Center(
-                            child: Icon(
-                              Icons.directions_car_rounded,
-                              size: 16.sp,
-                              color: const Color(0xFF94A3B8),
+                            child: SizedBox(
+                              width: 18.w,
+                              height: 18.w,
+                              child: LoadingIndicator(
+                                size: 16.w,
+                                color: isSelected
+                                    ? (isDark ? AppColors.accentGold : AppColors.goldDark)
+                                    : textSecondary,
+                              ),
                             ),
                           ),
                           errorWidget: (context, url, error) => Icon(
                             Icons.directions_car_rounded,
                             size: 16.sp,
-                            color: const Color(0xFF94A3B8),
+                            color: textSecondary,
                           ),
                         ),
                       ),
                       SizedBox(height: 4.h),
                       Text(
-                        brand.name,
+                        isArabic ? brand.name : brand.nameEn,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontFamily: 'Cairo',
-                          color: isSelected ? Colors.white : Colors.white70,
+                          color: isSelected
+                              ? (isDark ? Colors.white : const Color(0xFF0F172A))
+                              : textPrimary,
                           fontSize: 10.5.sp,
                           fontWeight:
                               isSelected ? FontWeight.bold : FontWeight.w600,
@@ -192,17 +228,20 @@ class TopBrandsBar extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? AppColors.accentGold.withValues(alpha: 0.15)
-                              : Colors.white.withValues(alpha: 0.05),
+                              ? goldColor.withValues(alpha: 0.15)
+                              : (isDark
+                                  ? Colors.white.withValues(alpha: 0.05)
+                                  : const Color(0xFFF1F5F9)),
                           borderRadius: BorderRadius.circular(6.r),
                         ),
                         child: Text(
-                          '${brand.modelCount} موديلات',
+                          'showroom.models_count'.trOr(
+                            '{} موديلات',
+                            args: [brand.modelCount.toString()],
+                          ),
                           style: TextStyle(
                             fontFamily: 'Cairo',
-                            color: isSelected
-                                ? AppColors.accentGold
-                                : const Color(0xFF94A3B8),
+                            color: isSelected ? goldColor : textSecondary,
                             fontSize: 8.5.sp,
                             fontWeight: FontWeight.w500,
                           ),

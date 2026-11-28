@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/theme/text_styles.dart';
+import '../../../../core/utils/localization_extension.dart';
 
 class ShowroomTopBar extends StatefulWidget {
   final int totalCarsCount;
@@ -52,6 +52,14 @@ class _ShowroomTopBarState extends State<ShowroomTopBar> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final bgCard = isDark ? const Color(0xFF141D28) : Colors.white;
+    final borderCard = isDark ? const Color(0xFF222F3E) : const Color(0xFFE2E8F0);
+    final textPrimary = isDark ? Colors.white : const Color(0xFF0F172A);
+    final textSecondary = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final goldColor = isDark ? AppColors.accentGold : const Color(0xFFD97706);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -63,10 +71,10 @@ class _ShowroomTopBarState extends State<ShowroomTopBar> {
               height: 8.r,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.accentGold,
+                color: goldColor,
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.accentGold.withValues(alpha: 0.8),
+                    color: goldColor.withValues(alpha: 0.8),
                     blurRadius: 6,
                     spreadRadius: 1,
                   ),
@@ -81,9 +89,10 @@ class _ShowroomTopBarState extends State<ShowroomTopBar> {
                 runSpacing: 4.h,
                 children: [
                   Text(
-                    'معرض السيارات',
-                    style: AppTextStyles.titleMedium.copyWith(
-                      color: Colors.white,
+                    'showroom.title'.trOr('معرض السيارات'),
+                    style: TextStyle(
+                      fontFamily: 'Cairo',
+                      color: textPrimary,
                       fontWeight: FontWeight.bold,
                       fontSize: 14.sp,
                     ),
@@ -94,18 +103,18 @@ class _ShowroomTopBarState extends State<ShowroomTopBar> {
                       vertical: 2.h,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.accentGold.withValues(alpha: 0.12),
+                      color: goldColor.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(10.r),
                       border: Border.all(
-                        color: AppColors.accentGold.withValues(alpha: 0.25),
+                        color: goldColor.withValues(alpha: 0.25),
                         width: 1,
                       ),
                     ),
                     child: Text(
-                      '${widget.totalCarsCount}+ سيارة متاحة',
+                      '${widget.totalCarsCount}+ ${'showroom.cars_available'.trOr('سيارة متاحة')}',
                       style: TextStyle(
                         fontFamily: 'Cairo',
-                        color: AppColors.accentGold,
+                        color: goldColor,
                         fontSize: 10.sp,
                         fontWeight: FontWeight.w600,
                       ),
@@ -130,14 +139,14 @@ class _ShowroomTopBarState extends State<ShowroomTopBar> {
                       Icon(
                         Icons.refresh_rounded,
                         size: 14.sp,
-                        color: AppColors.accentGold,
+                        color: goldColor,
                       ),
                       SizedBox(width: 4.w),
                       Text(
-                        'إعادة ضبط',
+                        'showroom.reset_filter'.trOr('إعادة ضبط'),
                         style: TextStyle(
                           fontFamily: 'Cairo',
-                          color: AppColors.accentGold,
+                          color: goldColor,
                           fontSize: 10.5.sp,
                           fontWeight: FontWeight.w600,
                         ),
@@ -159,39 +168,46 @@ class _ShowroomTopBarState extends State<ShowroomTopBar> {
               child: Container(
                 height: 46.h,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF141D28),
+                  color: bgCard,
                   borderRadius: BorderRadius.circular(14.r),
                   border: Border.all(
-                    color: const Color(0xFF222F3E),
+                    color: borderCard,
                     width: 1.0,
                   ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
                 ),
                 child: TextField(
                   controller: _controller,
                   onChanged: widget.onSearchChanged,
                   style: TextStyle(
                     fontFamily: 'Cairo',
-                    color: Colors.white,
+                    color: textPrimary,
                     fontSize: 12.5.sp,
                   ),
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
-                    hintText: 'ابحث بالماركة، الموديل، أو الفئة... 🔍',
+                    hintText: 'showroom.search_placeholder'.trOr('ابحث بالماركة، الموديل، أو الفئة... 🔍'),
                     hintStyle: TextStyle(
                       fontFamily: 'Cairo',
-                      color: const Color(0xFF94A3B8),
+                      color: textSecondary,
                       fontSize: 11.5.sp,
                     ),
-                    prefixIcon: const Icon(
+                    prefixIcon: Icon(
                       Icons.search_rounded,
-                      color: Color(0xFF94A3B8),
+                      color: textSecondary,
                       size: 20,
                     ),
                     suffixIcon: _controller.text.isNotEmpty
                         ? IconButton(
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.close_rounded,
-                              color: Color(0xFF94A3B8),
+                              color: textSecondary,
                               size: 18,
                             ),
                             onPressed: () {
@@ -220,29 +236,31 @@ class _ShowroomTopBarState extends State<ShowroomTopBar> {
                 width: 46.h,
                 height: 46.h,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF141D28),
+                  color: bgCard,
                   borderRadius: BorderRadius.circular(14.r),
                   border: Border.all(
-                    color: widget.hasActiveFilter
-                        ? AppColors.accentGold
-                        : const Color(0xFF222F3E),
+                    color: widget.hasActiveFilter ? goldColor : borderCard,
                     width: widget.hasActiveFilter ? 1.5 : 1.0,
                   ),
                   boxShadow: widget.hasActiveFilter
                       ? [
                           BoxShadow(
-                            color: AppColors.accentGold.withValues(alpha: 0.35),
+                            color: goldColor.withValues(alpha: 0.35),
                             blurRadius: 10,
                             spreadRadius: 1,
                           ),
                         ]
-                      : null,
+                      : [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
+                            blurRadius: 6,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
                 ),
                 child: Icon(
                   Icons.tune_rounded,
-                  color: widget.hasActiveFilter
-                      ? AppColors.accentGold
-                      : const Color(0xFF94A3B8),
+                  color: widget.hasActiveFilter ? goldColor : textSecondary,
                   size: 20.sp,
                 ),
               ),

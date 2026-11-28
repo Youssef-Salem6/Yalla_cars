@@ -45,7 +45,11 @@ import '../../features/showroom/domain/repositories/showroom_repository.dart';
 import '../../features/showroom/domain/usecases/get_body_styles_usecase.dart';
 import '../../features/showroom/domain/usecases/get_brands_usecase.dart';
 import '../../features/showroom/domain/usecases/get_brand_models_usecase.dart';
+import '../../features/showroom/domain/usecases/get_explore_usecase.dart';
+import '../../features/showroom/domain/usecases/get_model_details_usecase.dart';
 import '../../features/showroom/domain/usecases/get_showroom_cars_usecase.dart';
+import '../../features/showroom/domain/usecases/get_trim_details_usecase.dart';
+import '../../features/showroom/presentation/cubit/car_details_cubit.dart';
 import '../../features/showroom/presentation/cubit/showroom_cubit.dart';
 import '../../features/tow_truck/data/datasources/tow_truck_remote_datasource.dart';
 import '../../features/tow_truck/data/repositories/tow_truck_repository_impl.dart';
@@ -109,15 +113,25 @@ void _registerShowroom() {
     ..registerLazySingleton<ShowroomRepository>(
       () => ShowroomRepositoryImpl(sl()),
     )
+    ..registerLazySingleton(() => GetExploreUseCase(sl()))
     ..registerLazySingleton(() => GetBodyStylesUseCase(sl()))
     ..registerLazySingleton(() => GetBrandsUseCase(sl()))
     ..registerLazySingleton(() => GetBrandModelsUseCase(sl()))
     ..registerLazySingleton(() => GetShowroomCarsUseCase(sl()))
+    ..registerLazySingleton(() => GetModelDetailsUseCase(sl()))
+    ..registerLazySingleton(() => GetTrimDetailsUseCase(sl()))
     ..registerFactory(
       () => ShowroomCubit(
+        getExploreUseCase: sl(),
         getBodyStylesUseCase: sl(),
         getBrandsUseCase: sl(),
         getShowroomCarsUseCase: sl(),
+      ),
+    )
+    ..registerFactory(
+      () => CarDetailsCubit(
+        getModelDetailsUseCase: sl(),
+        getTrimDetailsUseCase: sl(),
       ),
     );
 }

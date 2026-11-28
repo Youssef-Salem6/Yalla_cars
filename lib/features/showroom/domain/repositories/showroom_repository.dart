@@ -3,8 +3,20 @@ import '../../../../core/network/api_error_handler.dart';
 import '../entities/body_style_entity.dart';
 import '../entities/brand_entity.dart';
 import '../entities/car_model_entity.dart';
+import '../entities/explore_result_entity.dart';
+import '../entities/model_detail_entity.dart';
+import '../entities/trim_detail_entity.dart';
 
 abstract class ShowroomRepository {
+  /// Fetches unified showroom exploration data (bodyStyles, brands, models, totalCount)
+  /// with optional server-side filtering by bodyStyle and brand.
+  Future<Either<Failure, ExploreResultEntity>> getExplore({
+    String? bodyStyle,
+    String? brand,
+    int modelsLimit = 20,
+    String modelsMode = 'sample',
+  });
+
   /// Fetches vehicle body styles for the top carousel.
   Future<Either<Failure, List<BodyStyleEntity>>> getBodyStyles();
 
@@ -21,4 +33,10 @@ abstract class ShowroomRepository {
     String? brandSlug,
     String? sortBy,
   });
+
+  /// Fetches published model metadata, years, trims, and comparisons.
+  Future<Either<Failure, ModelDetailEntity>> getModelDetails(String modelSlug);
+
+  /// Fetches complete trim specifications, media gallery, facts, and video review.
+  Future<Either<Failure, TrimDetailEntity>> getTrimDetails(String trimSlug);
 }

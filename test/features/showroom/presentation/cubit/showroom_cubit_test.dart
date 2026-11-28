@@ -4,8 +4,10 @@ import 'package:mocktail/mocktail.dart';
 import 'package:yalla_cars/features/showroom/domain/entities/body_style_entity.dart';
 import 'package:yalla_cars/features/showroom/domain/entities/brand_entity.dart';
 import 'package:yalla_cars/features/showroom/domain/entities/car_model_entity.dart';
+import 'package:yalla_cars/features/showroom/domain/entities/explore_result_entity.dart';
 import 'package:yalla_cars/features/showroom/domain/usecases/get_body_styles_usecase.dart';
 import 'package:yalla_cars/features/showroom/domain/usecases/get_brands_usecase.dart';
+import 'package:yalla_cars/features/showroom/domain/usecases/get_explore_usecase.dart';
 import 'package:yalla_cars/features/showroom/domain/usecases/get_showroom_cars_usecase.dart';
 import 'package:yalla_cars/features/showroom/presentation/cubit/showroom_cubit.dart';
 import 'package:yalla_cars/features/showroom/presentation/cubit/showroom_state.dart';
@@ -13,6 +15,7 @@ import 'package:yalla_cars/features/showroom/presentation/cubit/showroom_state.d
 class MockGetBodyStylesUseCase extends Mock implements GetBodyStylesUseCase {}
 class MockGetBrandsUseCase extends Mock implements GetBrandsUseCase {}
 class MockGetShowroomCarsUseCase extends Mock implements GetShowroomCarsUseCase {}
+class MockGetExploreUseCase extends Mock implements GetExploreUseCase {}
 
 void main() {
   late ShowroomCubit cubit;
@@ -202,6 +205,35 @@ void main() {
       expect(cubit.state.selectedBodyStyleSlug, isNull);
       expect(cubit.state.searchQuery, isEmpty);
       expect(cubit.state.displayedCars.length, 2);
+    });
+
+    test('loadShowroom with GetExploreUseCase integrates unified gallery explore', () async {
+      final mockExplore = MockGetExploreUseCase();
+      final exploreCubit = ShowroomCubit(getExploreUseCase: mockExplore);
+
+      const exploreData = ExploreResultEntity(
+        filters: {'bodyStyle': null, 'brand': null},
+        conflict: false,
+        bodyStyles: sampleBodyStyles,
+        brands: sampleBrands,
+        models: sampleCars,
+        totalMatching: 480,
+        returned: 2,
+        mode: 'sample',
+      );
+
+      when(() => mockExplore(bodyStyle: null, brand: null))
+          .thenAnswer((_) async => const Right(exploreData));
+
+      await exploreCubit.loadShowroom();
+
+      expect(exploreCubit.state.status, ShowroomStatus.loaded);
+      expect(exploreCubit.state.totalCarsCount, 480);
+      expect(exploreCubit.state.bodyStyles.length, 2);
+      expect(exploreCubit.state.brands.length, 2);
+      expect(exploreCubit.state.displayedCars.length, 2);
+
+      exploreCubit.close();
     });
   });
 }

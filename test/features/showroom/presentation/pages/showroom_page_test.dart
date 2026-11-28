@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -122,11 +123,18 @@ void main() {
     cubit.close();
   });
 
-  Widget createShowroomTestWidget() {
+  Widget createShowroomTestWidget({ThemeData? theme}) {
     return ScreenUtilInit(
       designSize: const Size(390, 844),
       builder: (context, _) => MaterialApp(
-        theme: AppTheme.darkTheme,
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar'), Locale('en')],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        theme: theme ?? AppTheme.darkTheme,
         home: BlocProvider.value(
           value: cubit..loadShowroom(),
           child: const ShowroomPage(),
@@ -136,7 +144,7 @@ void main() {
   }
 
   group('ShowroomPage Widget Tests', () {
-    testWidgets('renders all 3 sections: body styles, brands, and cars grid', (tester) async {
+    testWidgets('renders all 3 sections in Dark Mode', (tester) async {
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -152,7 +160,7 @@ void main() {
 
       // Section A: Body Styles
       expect(find.text('هياكل السيارات'), findsOneWidget);
-      expect(find.text('سيدان'), findsOneWidget);
+      expect(find.text('سيدان'), findsWidgets);
       expect(find.text('دفع رباعي'), findsOneWidget);
 
       // Section B: Top Brands
@@ -170,6 +178,22 @@ void main() {
       expect(find.text('تفاصيل السيارة'), findsNWidgets(2));
     });
 
+    testWidgets('renders correctly in Light Theme Mode', (tester) async {
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(createShowroomTestWidget(theme: AppTheme.lightTheme));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('معرض السيارات'), findsOneWidget);
+      expect(find.text('هياكل السيارات'), findsOneWidget);
+      expect(find.text('الماركات والشركات'), findsOneWidget);
+      expect(find.text('السيارات المتاحة في المعرض'), findsOneWidget);
+    });
+
     testWidgets('typing in search bar filters cars in real-time', (tester) async {
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
@@ -180,7 +204,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      await tester.enterText(find.byType(TextField), '320i');
+      await tester.enterText(find.byType(TextField).first, '320i');
       await tester.pump();
 
       expect(find.text('بي إم دبليو 320i'), findsOneWidget);
@@ -202,6 +226,35 @@ void main() {
 
       // Since sample cars are sedans, selecting suvs shows empty state
       expect(find.text('لم نجد سيارات مطابقة لبحثك'), findsOneWidget);
+    });
+
+    testWidgets('tapping see all on body styles opens AllBodyStylesSheet and selecting updates cubit', (tester) async {
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(createShowroomTestWidget());
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      // Tap first "عرض الكل" (Body Styles)
+      await tester.tap(find.text('عرض الكل').first);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+
+      // Check sheet opened
+      expect(find.text('جميع هياكل السيارات'), findsOneWidget);
+      expect(find.text('ابحث عن هيكل السيارة...'), findsOneWidget);
+
+      // Tap on 'دفع رباعي' in the modal grid
+      await tester.tap(find.text('دفع رباعي').last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+
+      // Modal is dismissed, and selection reflected on main screen
+      expect(find.text('جميع هياكل السيارات'), findsNothing);
+      expect(cubit.state.selectedBodyStyleSlug, 'suvs');
     });
   });
 }

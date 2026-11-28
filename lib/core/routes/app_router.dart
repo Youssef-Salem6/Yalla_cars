@@ -10,7 +10,7 @@ import '../../features/business_hub/presentation/pages/business_hub_page.dart';
 import '../../features/car_catalog/presentation/cubit/car_catalog_cubit.dart';
 import '../../features/car_catalog/presentation/pages/car_3d_viewer_page.dart';
 import '../../features/car_catalog/presentation/pages/car_catalog_page.dart';
-import '../../features/car_catalog/presentation/pages/car_details_page.dart';
+import '../../features/showroom/presentation/pages/car_details_page.dart';
 import '../../features/chat/presentation/cubit/chat_cubit.dart';
 import '../../features/chat/presentation/pages/chat_list_page.dart';
 import '../../features/chat/presentation/pages/chat_room_page.dart';
@@ -133,10 +133,7 @@ abstract final class AppRouter {
           parentNavigatorKey: rootNavigatorKey,
           builder: (context, state) {
             final carId = state.pathParameters['carId'] ?? '';
-            return BlocProvider(
-              create: (_) => sl<CarCatalogCubit>(),
-              child: CarDetailsPage(carId: carId),
-            );
+            return CarDetailsPage(carId: carId);
           },
         ),
         GoRoute(
@@ -233,18 +230,21 @@ class _MainShellScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selectedIndex = _resolveIndex();
+    final isHome = currentPath == RouteNames.home;
 
     return Scaffold(
       body: child,
-      bottomNavigationBar: MainNavBar(
-        selectedIndex: selectedIndex,
-        onTabSelected: (index) {
-          final target = _tabRoutes[index];
-          if (currentPath != target) {
-            context.go(target);
-          }
-        },
-      ),
+      bottomNavigationBar: isHome
+          ? null
+          : MainNavBar(
+              selectedIndex: selectedIndex,
+              onTabSelected: (index) {
+                final target = _tabRoutes[index];
+                if (currentPath != target) {
+                  context.go(target);
+                }
+              },
+            ),
     );
   }
 }

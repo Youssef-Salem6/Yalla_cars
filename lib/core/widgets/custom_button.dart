@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/app_colors.dart';
 import '../theme/text_styles.dart';
+import 'loading_indicator.dart';
 
 enum CustomButtonVariant {
   primaryGold,
@@ -42,12 +43,14 @@ class CustomButton extends StatelessWidget {
     final (bgColor, fgColor, borderSide) = _resolveColors(context);
 
     final child = isLoading
-        ? SizedBox(
-            width: 22.w,
-            height: 22.w,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.4,
-              valueColor: AlwaysStoppedAnimation<Color>(fgColor),
+        ? Center(
+            child: SizedBox(
+              width: 32.h,
+              height: 32.h,
+              child: LoadingIndicator(
+                size: 28.h,
+                color: fgColor,
+              ),
             ),
           )
         : Row(

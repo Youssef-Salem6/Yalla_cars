@@ -4,40 +4,91 @@ import '../../domain/entities/brand_entity.dart';
 import '../../domain/entities/car_model_entity.dart';
 import '../../domain/usecases/get_body_styles_usecase.dart';
 import '../../domain/usecases/get_brands_usecase.dart';
+import '../../domain/usecases/get_explore_usecase.dart';
 import '../../domain/usecases/get_showroom_cars_usecase.dart';
 import 'showroom_state.dart';
 
 class ShowroomCubit extends Cubit<ShowroomState> {
-  final GetBodyStylesUseCase getBodyStylesUseCase;
-  final GetBrandsUseCase getBrandsUseCase;
-  final GetShowroomCarsUseCase getShowroomCarsUseCase;
+  final GetBodyStylesUseCase? getBodyStylesUseCase;
+  final GetBrandsUseCase? getBrandsUseCase;
+  final GetShowroomCarsUseCase? getShowroomCarsUseCase;
+  final GetExploreUseCase? getExploreUseCase;
 
   ShowroomCubit({
-    required this.getBodyStylesUseCase,
-    required this.getBrandsUseCase,
-    required this.getShowroomCarsUseCase,
+    this.getBodyStylesUseCase,
+    this.getBrandsUseCase,
+    this.getShowroomCarsUseCase,
+    this.getExploreUseCase,
   }) : super(const ShowroomState());
 
   /// Loads showroom catalog (Body styles, brands, and cars feed).
   Future<void> loadShowroom() async {
     emit(state.copyWith(status: ShowroomStatus.loading));
 
-    final bodyStylesResult = await getBodyStylesUseCase();
-    final brandsResult = await getBrandsUseCase();
-    final carsResult = await getShowroomCarsUseCase();
+    if (getExploreUseCase != null) {
+      final result = await getExploreUseCase!(
+        bodyStyle: state.selectedBodyStyleSlug,
+        brand: state.selectedBrandSlug,
+      );
 
-    final List<BodyStyleEntity> bodyStyles = bodyStylesResult.fold(
-      (_) => state.bodyStyles,
-      (r) => r,
-    );
-    final List<BrandEntity> brands = brandsResult.fold(
-      (_) => state.brands,
-      (r) => r,
-    );
-    final List<CarModelEntity> cars = carsResult.fold(
-      (_) => state.allCars,
-      (r) => r,
-    );
+      result.fold(
+        (failure) => emit(
+          state.copyWith(
+            status: ShowroomStatus.error,
+            errorMessage: () => failure.message,
+          ),
+        ),
+        (explore) {
+          final filtered = _applyFilters(
+            cars: explore.models,
+            bodyStyleSlug: state.selectedBodyStyleSlug,
+            brandSlug: state.selectedBrandSlug,
+            query: state.searchQuery,
+            sortBy: state.sortBy,
+          );
+
+          emit(
+            state.copyWith(
+              status: ShowroomStatus.loaded,
+              bodyStyles: explore.bodyStyles,
+              brands: explore.brands,
+              allCars: explore.models,
+              displayedCars: filtered,
+              totalCarsCount: explore.totalMatching,
+            ),
+          );
+        },
+      );
+      return;
+    }
+
+    // Fallback path when getExploreUseCase is not provided
+    final bodyStylesResult = getBodyStylesUseCase != null
+        ? await getBodyStylesUseCase!()
+        : null;
+    final brandsResult =
+        getBrandsUseCase != null ? await getBrandsUseCase!() : null;
+    final carsResult = getShowroomCarsUseCase != null
+        ? await getShowroomCarsUseCase!()
+        : null;
+
+    final List<BodyStyleEntity> bodyStyles = bodyStylesResult?.fold(
+          (_) => state.bodyStyles,
+          (r) => r,
+        ) ??
+        state.bodyStyles;
+
+    final List<BrandEntity> brands = brandsResult?.fold(
+          (_) => state.brands,
+          (r) => r,
+        ) ??
+        state.brands;
+
+    final List<CarModelEntity> cars = carsResult?.fold(
+          (_) => state.allCars,
+          (r) => r,
+        ) ??
+        state.allCars;
 
     final filtered = _applyFilters(
       cars: cars,
@@ -54,13 +105,64 @@ class ShowroomCubit extends Cubit<ShowroomState> {
         brands: brands,
         allCars: cars,
         displayedCars: filtered,
+        totalCarsCount: cars.length,
       ),
     );
   }
 
   /// Selects or deselects body style filter carousel.
-  void selectBodyStyle(String? slug) {
+  Future<void> selectBodyStyle(String? slug) async {
     final nextSlug = state.selectedBodyStyleSlug == slug ? null : slug;
+
+    if (getExploreUseCase != null) {
+      emit(
+        state.copyWith(
+          selectedBodyStyleSlug: () => nextSlug,
+          status: ShowroomStatus.loading,
+        ),
+      );
+
+      final result = await getExploreUseCase!(
+        bodyStyle: nextSlug,
+        brand: state.selectedBrandSlug,
+      );
+
+      result.fold(
+        (_) {
+          final filtered = _applyFilters(
+            cars: state.allCars,
+            bodyStyleSlug: nextSlug,
+            brandSlug: state.selectedBrandSlug,
+            query: state.searchQuery,
+            sortBy: state.sortBy,
+          );
+          emit(
+            state.copyWith(
+              status: ShowroomStatus.loaded,
+              displayedCars: filtered,
+            ),
+          );
+        },
+        (explore) {
+          final filtered = _applyFilters(
+            cars: explore.models,
+            bodyStyleSlug: nextSlug,
+            brandSlug: state.selectedBrandSlug,
+            query: state.searchQuery,
+            sortBy: state.sortBy,
+          );
+          emit(
+            state.copyWith(
+              status: ShowroomStatus.loaded,
+              displayedCars: filtered,
+              totalCarsCount: explore.totalMatching,
+            ),
+          );
+        },
+      );
+      return;
+    }
+
     final filtered = _applyFilters(
       cars: state.allCars,
       bodyStyleSlug: nextSlug,
@@ -78,8 +180,58 @@ class ShowroomCubit extends Cubit<ShowroomState> {
   }
 
   /// Selects or deselects a manufacturer brand card.
-  void selectBrand(String? slug) {
+  Future<void> selectBrand(String? slug) async {
     final nextSlug = state.selectedBrandSlug == slug ? null : slug;
+
+    if (getExploreUseCase != null) {
+      emit(
+        state.copyWith(
+          selectedBrandSlug: () => nextSlug,
+          status: ShowroomStatus.loading,
+        ),
+      );
+
+      final result = await getExploreUseCase!(
+        bodyStyle: state.selectedBodyStyleSlug,
+        brand: nextSlug,
+      );
+
+      result.fold(
+        (_) {
+          final filtered = _applyFilters(
+            cars: state.allCars,
+            bodyStyleSlug: state.selectedBodyStyleSlug,
+            brandSlug: nextSlug,
+            query: state.searchQuery,
+            sortBy: state.sortBy,
+          );
+          emit(
+            state.copyWith(
+              status: ShowroomStatus.loaded,
+              displayedCars: filtered,
+            ),
+          );
+        },
+        (explore) {
+          final filtered = _applyFilters(
+            cars: explore.models,
+            bodyStyleSlug: state.selectedBodyStyleSlug,
+            brandSlug: nextSlug,
+            query: state.searchQuery,
+            sortBy: state.sortBy,
+          );
+          emit(
+            state.copyWith(
+              status: ShowroomStatus.loaded,
+              displayedCars: filtered,
+              totalCarsCount: explore.totalMatching,
+            ),
+          );
+        },
+      );
+      return;
+    }
+
     final filtered = _applyFilters(
       cars: state.allCars,
       bodyStyleSlug: state.selectedBodyStyleSlug,
@@ -133,7 +285,42 @@ class ShowroomCubit extends Cubit<ShowroomState> {
   }
 
   /// Clears active filters and restores full catalog.
-  void resetFilters() {
+  Future<void> resetFilters() async {
+    if (getExploreUseCase != null) {
+      emit(
+        state.copyWith(
+          selectedBodyStyleSlug: () => null,
+          selectedBrandSlug: () => null,
+          searchQuery: '',
+          sortBy: 'newest',
+          status: ShowroomStatus.loading,
+        ),
+      );
+
+      final result = await getExploreUseCase!();
+      result.fold(
+        (_) {
+          emit(
+            state.copyWith(
+              status: ShowroomStatus.loaded,
+              displayedCars: state.allCars,
+            ),
+          );
+        },
+        (explore) {
+          emit(
+            state.copyWith(
+              status: ShowroomStatus.loaded,
+              allCars: explore.models,
+              displayedCars: explore.models,
+              totalCarsCount: explore.totalMatching,
+            ),
+          );
+        },
+      );
+      return;
+    }
+
     final filtered = _applyFilters(
       cars: state.allCars,
       bodyStyleSlug: null,
@@ -175,12 +362,41 @@ class ShowroomCubit extends Cubit<ShowroomState> {
     if (bodyStyleSlug != null && bodyStyleSlug.isNotEmpty) {
       result = result.where((c) {
         final bEn = c.bodyStyleEn.toLowerCase();
+        final bAr = c.bodyStyle.toLowerCase();
         final target = bodyStyleSlug.toLowerCase();
-        if (target == 'sedans' && bEn.contains('sedan')) return true;
-        if (target == 'suvs' && bEn.contains('suv')) return true;
-        if (target == 'coupes' && bEn.contains('coupe')) return true;
-        if (target == 'hatchbacks' && bEn.contains('hatchback')) return true;
-        return bEn == target;
+        if ((target == 'sedan' || target == 'sedans') &&
+            (bEn.contains('sedan') || bAr.contains('سيدان'))) {
+          return true;
+        }
+        if ((target == 'suv' || target == 'suvs') &&
+            (bEn.contains('suv') || bAr.contains('دفع رباعي'))) {
+          return true;
+        }
+        if ((target == 'coupe' || target == 'coupes') &&
+            (bEn.contains('coupe') || bAr.contains('كوبيه'))) {
+          return true;
+        }
+        if ((target == 'hatchback' || target == 'hatchbacks') &&
+            (bEn.contains('hatchback') || bAr.contains('هاتشباك'))) {
+          return true;
+        }
+        if ((target == 'pickup' || target == 'pickups') &&
+            (bEn.contains('pickup') || bAr.contains('بيك أب'))) {
+          return true;
+        }
+        if ((target == 'van' || target == 'vans') &&
+            (bEn.contains('van') || bAr.contains('فان'))) {
+          return true;
+        }
+        if (target == 'crossover' &&
+            (bEn.contains('crossover') || bAr.contains('كروس'))) {
+          return true;
+        }
+        if (target == 'convertible' &&
+            (bEn.contains('convertible') || bAr.contains('كابريوليه'))) {
+          return true;
+        }
+        return bEn == target || bAr == target || bEn.contains(target);
       }).toList();
     }
 
@@ -191,6 +407,7 @@ class ShowroomCubit extends Cubit<ShowroomState> {
         return c.name.toLowerCase().contains(q) ||
             c.nameEn.toLowerCase().contains(q) ||
             c.brandName.toLowerCase().contains(q) ||
+            c.brandSlug.toLowerCase().contains(q) ||
             c.segment.toLowerCase().contains(q) ||
             c.bodyStyle.toLowerCase().contains(q);
       }).toList();

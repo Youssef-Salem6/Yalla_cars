@@ -1,5 +1,7 @@
 import 'package:json_annotation/json_annotation.dart';
 import '../../domain/entities/car_model_entity.dart';
+import 'body_style_model.dart';
+import 'brand_model.dart';
 
 part 'car_model_item_model.g.dart';
 

@@ -6,15 +6,16 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/routes/route_names.dart';
-import '../../../../core/utils/localization_extension.dart';
 import '../../../../core/widgets/error_view.dart';
+import '../../../../core/widgets/loading_indicator.dart';
 import '../cubit/home_cubit.dart';
 import '../cubit/home_state.dart';
 import '../widgets/car_360_showcase.dart';
-import '../widgets/car_selector_dropdown.dart';
-import '../widgets/home_shimmer_view.dart';
+import '../widgets/home_bottom_actions_bar.dart';
+import '../widgets/home_mode_toggle_pills.dart';
+import '../widgets/home_orbital_dial.dart';
+import '../widgets/home_services_grid_view.dart';
 import '../widgets/home_top_bar.dart';
-import '../widgets/services_grid_4x3.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -29,8 +30,16 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class _HomeScreenContent extends StatelessWidget {
+class _HomeScreenContent extends StatefulWidget {
   const _HomeScreenContent();
+
+  @override
+  State<_HomeScreenContent> createState() => _HomeScreenContentState();
+}
+
+class _HomeScreenContentState extends State<_HomeScreenContent> {
+  HomeDisplayMode _displayMode = HomeDisplayMode.orbital3d;
+  bool _isLookingForCar = false;
 
   @override
   Widget build(BuildContext context) {
@@ -42,12 +51,41 @@ class _HomeScreenContent extends StatelessWidget {
       child: Scaffold(
         backgroundColor:
             isDark ? AppColors.darkBackground : const Color(0xFFF6F8FA),
-        body: SafeArea(
-          bottom: false,
-          child: BlocBuilder<HomeCubit, HomeState>(
+        bottomNavigationBar: const SafeArea(
+          top: false,
+          child: HomeBottomActionsBar(),
+        ),
+        body: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: isDark
+                  ? const [
+                      Color(0xFF0C1423),
+                      Color(0xFF080D17),
+                      Color(0xFF0A111D),
+                    ]
+                  : const [
+                      Color(0xFFF8FAFC),
+                      Color(0xFFF1F5F9),
+                      Color(0xFFF8FAFC),
+                    ],
+            ),
+          ),
+          child: SafeArea(
+            bottom: false,
+            child: BlocBuilder<HomeCubit, HomeState>(
             builder: (context, state) {
               if (state is HomeLoading) {
-                return const HomeShimmerView();
+                return Center(
+                  child: LoadingIndicator(
+                    size: 150.w,
+                    message: isArabic
+                        ? 'جاري تجهيز لوحة التحكم والسيارات...'
+                        : 'Loading dashboard...',
+                  ),
+                );
               }
 
               if (state is HomeError) {
@@ -61,6 +99,12 @@ class _HomeScreenContent extends StatelessWidget {
               }
 
               if (state is HomeLoaded) {
+                final discoverYour = isArabic ? 'اكتشف ' : 'Discover Your ';
+                final nextCar = isArabic ? 'سيارتك القادمة' : 'Next Car';
+                final tagline = isArabic
+                    ? 'شراء، بيع، صيانة وإدارة سيارتك كلها في مكان واحد'
+                    : 'Buy, Sell, Maintain, and Manage Your Car\nAll in One Place';
+
                 return RefreshIndicator(
                   color: AppColors.accentGold,
                   backgroundColor:
@@ -71,75 +115,136 @@ class _HomeScreenContent extends StatelessWidget {
                     physics: const AlwaysScrollableScrollPhysics(
                       parent: BouncingScrollPhysics(),
                     ),
-                    padding: EdgeInsets.only(bottom: 20.h),
+                    padding: EdgeInsets.only(bottom: 12.h),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        // 1. Top App Bar (Bell, Logo, Hamburger Menu)
+                        // 1. Top App Bar (Hamburger, Logo, Language Pill, Profile)
                         HomeTopBar(
                           unreadNotifications: state.unreadNotifications,
                         ),
 
-                        SizedBox(height: 4.h),
+                        SizedBox(height: 6.h),
 
-                        // 2. Greeting Header Section
-                        Text(
-                          'home.good_morning'.trOr('صباح الخير 👋'),
-                          style: TextStyle(
-                            fontFamily: 'Cairo',
-                            color: isDark
-                                ? Colors.white
-                                : AppColors.textPrimaryLight,
-                            fontSize: 18.sp,
-                            fontWeight: FontWeight.bold,
+                        // 2. Hero Header: Discover Your Next Car (Next Car highlighted in Gold)
+                        Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: discoverYour,
+                                style: TextStyle(
+                                  fontFamily: 'Cairo',
+                                  fontSize: 22.sp,
+                                  fontWeight: FontWeight.bold,
+                                  color: isDark
+                                      ? Colors.white
+                                      : AppColors.primaryNavy,
+                                ),
+                              ),
+                              TextSpan(
+                                text: nextCar,
+                                style: TextStyle(
+                                  fontFamily: 'Cairo',
+                                  fontSize: 22.sp,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.accentGold,
+                                ),
+                              ),
+                            ],
                           ),
                           textAlign: TextAlign.center,
                         ),
-                        SizedBox(height: 2.h),
-                        Text(
-                          'home.all_services_one_place'.trOr('كل خدمات عربيتك في مكان واحد'),
-                          style: TextStyle(
-                            fontFamily: 'Cairo',
-                            color: isDark
-                                ? Colors.white70
-                                : AppColors.textSecondaryLight,
-                            fontSize: 11.5.sp,
-                            fontWeight: FontWeight.w500,
+                        SizedBox(height: 3.h),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 24.w),
+                          child: Text(
+                            tagline,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: 'Cairo',
+                              fontSize: 11.5.sp,
+                              fontWeight: FontWeight.w500,
+                              color: isDark
+                                  ? Colors.white70
+                                  : AppColors.textSecondaryLight,
+                              height: 1.35,
+                            ),
                           ),
-                          textAlign: TextAlign.center,
                         ),
 
-                        SizedBox(height: 12.h),
+                        SizedBox(height: 8.h),
 
-                        // 3. Active Car Selector Pill (Hyundai Elantra 2022 ⌄)
-                        CarSelectorDropdown(
-                          activeCar: state.car,
-                          availableCars: state.availableCars.isNotEmpty
-                              ? state.availableCars
-                              : [state.car],
-                          onCarSelected: (newCar) {
-                            context.read<HomeCubit>().selectCar(newCar);
-                          },
-                          onAddCarTap: () {
-                            context.go(RouteNames.garage);
-                          },
+                        // 3. Central Stage: 3D Orbital Dial OR 3-Column Services Grid
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 300),
+                          child: _displayMode == HomeDisplayMode.orbital3d
+                              ? HomeOrbitalDial(
+                                  key: const ValueKey('orbital_dial'),
+                                  activeCar: state.car,
+                                  availableCars: state.availableCars.isNotEmpty
+                                      ? state.availableCars
+                                      : [state.car],
+                                  onCarSelected: (newCar) {
+                                    context.read<HomeCubit>().selectCar(newCar);
+                                  },
+                                  onOdometerUpdated: (newOdo) {
+                                    context
+                                        .read<HomeCubit>()
+                                        .updateOdometer(newOdo);
+                                  },
+                                  onAddCarTap: () {
+                                    context.go(RouteNames.garage);
+                                  },
+                                )
+                              : Column(
+                                  key: const ValueKey('services_grid_view'),
+                                  children: [
+                                    SizedBox(
+                                      height: 155.h,
+                                      child: Car360Showcase(
+                                        car: state.car,
+                                        cameraOrbit: '32deg 76deg 96%',
+                                        height: 155.h,
+                                      ),
+                                    ),
+                                    HomeServicesGridView(
+                                      car: state.car,
+                                      onOdometerUpdated: (newOdo) {
+                                        context
+                                            .read<HomeCubit>()
+                                            .updateOdometer(newOdo);
+                                      },
+                                      onAddCarTap: () {
+                                        context.go(RouteNames.garage);
+                                      },
+                                    ),
+                                  ],
+                                ),
                         ),
 
-                        // 4. 3D / 360° Car Showcase (Platform, Chevrons, 360° Badge)
-                        Car360Showcase(
-                          car: state.car,
-                        ),
+                        SizedBox(height: 6.h),
 
-                        SizedBox(height: 10.h),
-
-                        // 5. 4x3 Grid of 12 Services (AI, Catalog, SOS, Sell, Compare...)
-                        ServicesGrid4x3(
-                          car: state.car,
-                          onOdometerUpdated: (newOdo) {
-                            context.read<HomeCubit>().updateOdometer(newOdo);
+                        // 4. Mode Toggle Pills: Looking for a Car | I Own a Car with ⌵ expand toggle
+                        HomeModeTogglePills(
+                          isLookingForCar: _isLookingForCar,
+                          displayMode: _displayMode,
+                          onLookingForCarChanged: (val) {
+                            setState(() {
+                              _isLookingForCar = val;
+                              if (val) {
+                                _displayMode = HomeDisplayMode.servicesGrid;
+                              } else {
+                                _displayMode = HomeDisplayMode.orbital3d;
+                              }
+                            });
                           },
-                          onAddCarTap: () {
-                            context.go(RouteNames.garage);
+                          onToggleDisplayMode: () {
+                            setState(() {
+                              _displayMode =
+                                  _displayMode == HomeDisplayMode.orbital3d
+                                      ? HomeDisplayMode.servicesGrid
+                                      : HomeDisplayMode.orbital3d;
+                            });
                           },
                         ),
                       ],
@@ -151,6 +256,7 @@ class _HomeScreenContent extends StatelessWidget {
               return const SizedBox.shrink();
             },
           ),
+        ),
         ),
       ),
     );

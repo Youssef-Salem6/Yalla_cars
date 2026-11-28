@@ -3,10 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/utils/localization_extension.dart';
+import '../../../../core/widgets/loading_indicator.dart';
 import '../../domain/entities/car_model_entity.dart';
 
 class AvailableCarsGrid extends StatelessWidget {
   final List<CarModelEntity> cars;
+  final bool isLoading;
   final String sortBy;
   final ValueChanged<String> onSortChanged;
   final ValueChanged<CarModelEntity> onCarTap;
@@ -14,6 +17,7 @@ class AvailableCarsGrid extends StatelessWidget {
   const AvailableCarsGrid({
     super.key,
     required this.cars,
+    this.isLoading = false,
     required this.sortBy,
     required this.onSortChanged,
     required this.onCarTap,
@@ -22,12 +26,12 @@ class AvailableCarsGrid extends StatelessWidget {
   String _getSortLabel() {
     switch (sortBy) {
       case 'price_asc':
-        return 'الأقل سعراً ↑';
+        return 'showroom.sort_price_asc'.trOr('الأقل سعراً ↑');
       case 'price_desc':
-        return 'الأعلى سعراً ↓';
+        return 'showroom.sort_price_desc'.trOr('الأعلى سعراً ↓');
       case 'newest':
       default:
-        return 'الأحدث • السعر ↕';
+        return 'showroom.sort_newest'.trOr('الأحدث • السعر ↕');
     }
   }
 
@@ -44,6 +48,16 @@ class AvailableCarsGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isArabic =
+        (Localizations.maybeLocaleOf(context)?.languageCode ?? 'ar') == 'ar';
+
+    final textPrimary = isDark ? Colors.white : const Color(0xFF0F172A);
+    final textSecondary = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final goldColor = isDark ? AppColors.accentGold : const Color(0xFFD97706);
+    final bgCard = isDark ? const Color(0xFF141D28) : Colors.white;
+    final borderCard = isDark ? const Color(0xFF222F3E) : const Color(0xFFE2E8F0);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -57,11 +71,11 @@ class AvailableCarsGrid extends StatelessWidget {
                 width: 3.5.w,
                 height: 18.h,
                 decoration: BoxDecoration(
-                  color: AppColors.accentGold,
+                  color: goldColor,
                   borderRadius: BorderRadius.circular(2.r),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.accentGold.withValues(alpha: 0.6),
+                      color: goldColor.withValues(alpha: 0.6),
                       blurRadius: 6,
                     ),
                   ],
@@ -73,20 +87,20 @@ class AvailableCarsGrid extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'السيارات المتاحة في المعرض',
+                      'showroom.available_cars'.trOr('السيارات المتاحة في المعرض'),
                       style: TextStyle(
                         fontFamily: 'Cairo',
-                        color: Colors.white,
+                        color: textPrimary,
                         fontWeight: FontWeight.bold,
                         fontSize: 14.5.sp,
                         height: 1.2,
                       ),
                     ),
                     Text(
-                      'جاهزة للاستلام الفوري ومفحوصة بالكامل',
+                      'showroom.ready_for_delivery'.trOr('جاهزة للاستلام الفوري ومفحوصة بالكامل'),
                       style: TextStyle(
                         fontFamily: 'Cairo',
-                        color: const Color(0xFF94A3B8),
+                        color: textSecondary,
                         fontSize: 10.sp,
                         fontWeight: FontWeight.w500,
                       ),
@@ -104,12 +118,19 @@ class AvailableCarsGrid extends StatelessWidget {
                     vertical: 5.h,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF141D28),
+                    color: bgCard,
                     borderRadius: BorderRadius.circular(20.r),
                     border: Border.all(
-                      color: const Color(0xFF222F3E),
+                      color: borderCard,
                       width: 1,
                     ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
+                        blurRadius: 4,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
                   ),
                   child: Row(
                     children: [
@@ -117,7 +138,7 @@ class AvailableCarsGrid extends StatelessWidget {
                         _getSortLabel(),
                         style: TextStyle(
                           fontFamily: 'Cairo',
-                          color: AppColors.accentGold,
+                          color: goldColor,
                           fontSize: 10.5.sp,
                           fontWeight: FontWeight.w600,
                         ),
@@ -132,41 +153,59 @@ class AvailableCarsGrid extends StatelessWidget {
 
         SizedBox(height: 12.h),
 
-        // Empty State or Cars Grid
-        if (cars.isEmpty)
+        // Loading State, Empty State, or Cars Grid
+        if (isLoading)
           Container(
             width: double.infinity,
             padding: EdgeInsets.symmetric(vertical: 36.h, horizontal: 20.w),
             margin: EdgeInsets.symmetric(vertical: 12.h),
             decoration: BoxDecoration(
-              color: const Color(0xFF141D28),
+              color: bgCard,
               borderRadius: BorderRadius.circular(16.r),
-              border: Border.all(color: const Color(0xFF222F3E)),
+              border: Border.all(color: borderCard),
+            ),
+            child: LoadingIndicator(
+              size: 110.w,
+              color: goldColor,
+              message: isArabic
+                  ? 'جاري تصفية سيارات المعرض...'
+                  : 'Updating showroom cars...',
+            ),
+          )
+        else if (cars.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(vertical: 36.h, horizontal: 20.w),
+            margin: EdgeInsets.symmetric(vertical: 12.h),
+            decoration: BoxDecoration(
+              color: bgCard,
+              borderRadius: BorderRadius.circular(16.r),
+              border: Border.all(color: borderCard),
             ),
             child: Column(
               children: [
                 Icon(
                   Icons.search_off_rounded,
                   size: 48.sp,
-                  color: const Color(0xFF94A3B8),
+                  color: textSecondary,
                 ),
                 SizedBox(height: 10.h),
                 Text(
-                  'لم نجد سيارات مطابقة لبحثك',
+                  'showroom.no_results'.trOr('لم نجد سيارات مطابقة لبحثك'),
                   style: TextStyle(
                     fontFamily: 'Cairo',
-                    color: Colors.white,
+                    color: textPrimary,
                     fontWeight: FontWeight.bold,
                     fontSize: 14.sp,
                   ),
                 ),
                 SizedBox(height: 4.h),
                 Text(
-                  'جرب تغيير الفئة أو اسم الماركة لإظهار خيارات أخرى',
+                  'showroom.try_different_search'.trOr('جرب تغيير الفئة أو اسم الماركة لإظهار خيارات أخرى'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'Cairo',
-                    color: const Color(0xFF94A3B8),
+                    color: textSecondary,
                     fontSize: 11.5.sp,
                   ),
                 ),
@@ -186,25 +225,35 @@ class AvailableCarsGrid extends StatelessWidget {
             ),
             itemBuilder: (context, index) {
               final car = cars[index];
-              return _buildCarCard(context, car);
+              return _buildCarCard(context, car, isDark, isArabic, textPrimary, textSecondary, goldColor, bgCard, borderCard);
             },
           ),
       ],
     );
   }
 
-  Widget _buildCarCard(BuildContext context, CarModelEntity car) {
+  Widget _buildCarCard(
+    BuildContext context,
+    CarModelEntity car,
+    bool isDark,
+    bool isArabic,
+    Color textPrimary,
+    Color textSecondary,
+    Color goldColor,
+    Color bgCard,
+    Color borderCard,
+  ) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF141D28),
+        color: bgCard,
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(
-          color: const Color(0xFF222F3E),
+          color: borderCard,
           width: 1.0,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.35),
+            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.06),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -233,20 +282,20 @@ class AvailableCarsGrid extends StatelessWidget {
                         vertical: 2.h,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.accentGold.withValues(alpha: 0.16),
+                        color: goldColor.withValues(alpha: 0.16),
                         borderRadius: BorderRadius.circular(6.r),
                         border: Border.all(
-                          color: AppColors.accentGold.withValues(alpha: 0.3),
+                          color: goldColor.withValues(alpha: 0.3),
                           width: 0.8,
                         ),
                       ),
                       child: Text(
-                        car.bodyStyleEn,
+                        isArabic ? car.bodyStyle : car.bodyStyleEn,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontFamily: 'Cairo',
-                          color: AppColors.accentGold,
+                          color: goldColor,
                           fontSize: 9.sp,
                           fontWeight: FontWeight.bold,
                         ),
@@ -260,7 +309,9 @@ class AvailableCarsGrid extends StatelessWidget {
                           vertical: 2.h,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.08),
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.08)
+                              : const Color(0xFFF1F5F9),
                           borderRadius: BorderRadius.circular(6.r),
                         ),
                         child: Text(
@@ -269,7 +320,7 @@ class AvailableCarsGrid extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontFamily: 'Cairo',
-                            color: const Color(0xFF94A3B8),
+                            color: textSecondary,
                             fontSize: 8.5.sp,
                             fontWeight: FontWeight.w500,
                           ),
@@ -298,8 +349,8 @@ class AvailableCarsGrid extends StatelessWidget {
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: AppColors.accentGold.withValues(
-                                  alpha: 0.30,
+                                color: goldColor.withValues(
+                                  alpha: isDark ? 0.30 : 0.20,
                                 ),
                                 blurRadius: 18,
                                 spreadRadius: 3,
@@ -315,11 +366,11 @@ class AvailableCarsGrid extends StatelessWidget {
                         fit: BoxFit.contain,
                         placeholder: (context, url) => Center(
                           child: SizedBox(
-                            width: 24.w,
-                            height: 24.w,
-                            child: const CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: AppColors.accentGold,
+                            width: 36.w,
+                            height: 36.w,
+                            child: LoadingIndicator(
+                              size: 32.w,
+                              color: goldColor,
                             ),
                           ),
                         ),
@@ -329,7 +380,7 @@ class AvailableCarsGrid extends StatelessWidget {
                           errorBuilder: (context, error, stackTrace) => Icon(
                             Icons.directions_car_rounded,
                             size: 48.sp,
-                            color: AppColors.accentGold,
+                            color: goldColor,
                           ),
                         ),
                       ),
@@ -341,26 +392,26 @@ class AvailableCarsGrid extends StatelessWidget {
 
                 // Brand & Model Title (e.g. مرسيدس C200)
                 Text(
-                  car.name,
+                  isArabic ? car.name : car.nameEn,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: 'Cairo',
-                    color: Colors.white,
+                    color: textPrimary,
                     fontSize: 12.5.sp,
                     fontWeight: FontWeight.bold,
                     height: 1.2,
                   ),
                 ),
 
-                // Subtitle English (e.g. Mercedes-Benz C200 AMG)
+                // Subtitle
                 Text(
-                  car.nameEn,
+                  isArabic ? car.nameEn : car.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: 'Cairo',
-                    color: const Color(0xFF94A3B8),
+                    color: textSecondary,
                     fontSize: 9.sp,
                     fontWeight: FontWeight.w500,
                   ),
@@ -378,7 +429,7 @@ class AvailableCarsGrid extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontFamily: 'Cairo',
-                          color: AppColors.accentGold,
+                          color: goldColor,
                           fontSize: 13.sp,
                           fontWeight: FontWeight.bold,
                         ),
@@ -386,10 +437,10 @@ class AvailableCarsGrid extends StatelessWidget {
                     ),
                     SizedBox(width: 4.w),
                     Text(
-                      'كاش',
+                      'showroom.cash'.trOr('كاش'),
                       style: TextStyle(
                         fontFamily: 'Cairo',
-                        color: const Color(0xFF94A3B8),
+                        color: textSecondary,
                         fontSize: 9.sp,
                         fontWeight: FontWeight.w500,
                       ),
@@ -409,8 +460,8 @@ class AvailableCarsGrid extends StatelessWidget {
                       onCarTap(car);
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.accentGold,
-                      foregroundColor: const Color(0xFF101720),
+                      backgroundColor: goldColor,
+                      foregroundColor: isDark ? const Color(0xFF101720) : Colors.white,
                       elevation: 0,
                       padding: EdgeInsets.zero,
                       shape: RoundedRectangleBorder(
@@ -425,19 +476,21 @@ class AvailableCarsGrid extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              'تفاصيل السيارة',
+                              'showroom.car_details'.trOr('تفاصيل السيارة'),
                               style: TextStyle(
                                 fontFamily: 'Cairo',
-                                color: const Color(0xFF101720),
+                                color: isDark ? const Color(0xFF101720) : Colors.white,
                                 fontSize: 11.sp,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
                             SizedBox(width: 4.w),
                             Icon(
-                              Icons.arrow_forward_rounded,
+                              isArabic
+                                  ? Icons.arrow_forward_rounded
+                                  : Icons.arrow_forward_rounded,
                               size: 13.sp,
-                              color: const Color(0xFF101720),
+                              color: isDark ? const Color(0xFF101720) : Colors.white,
                             ),
                           ],
                         ),

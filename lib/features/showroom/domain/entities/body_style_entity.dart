@@ -7,6 +7,7 @@ class BodyStyleEntity extends Equatable {
   final String name;
   final String nameEn;
   final String image;
+  final int modelCount;
 
   const BodyStyleEntity({
     required this.id,
@@ -14,8 +15,9 @@ class BodyStyleEntity extends Equatable {
     required this.name,
     required this.nameEn,
     required this.image,
+    this.modelCount = 0,
   });
 
   @override
-  List<Object?> get props => [id, slug, name, nameEn, image];
+  List<Object?> get props => [id, slug, name, nameEn, image, modelCount];
 }

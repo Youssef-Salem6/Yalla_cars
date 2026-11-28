@@ -7,6 +7,7 @@ import '../../../../core/network/dio_client.dart';
 import '../../../../core/services/notification_audio_service.dart';
 import '../../../../core/theme/text_styles.dart';
 import '../../../../core/utils/localization_extension.dart';
+import '../../../../core/widgets/loading_indicator.dart';
 
 class HomeHeader extends StatelessWidget {
   final String userName;
@@ -131,10 +132,10 @@ class HomeHeader extends StatelessWidget {
                           Padding(
                             padding: EdgeInsets.only(left: 4.w),
                             child: SizedBox(
-                              width: 11.w,
-                              height: 11.w,
-                              child: const CircularProgressIndicator(
-                                strokeWidth: 1.5,
+                              width: 14.w,
+                              height: 14.w,
+                              child: const LoadingIndicator(
+                                size: 14,
                                 color: AppColors.accentGold,
                               ),
                             ),

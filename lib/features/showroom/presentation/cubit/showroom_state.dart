@@ -20,6 +20,7 @@ class ShowroomState extends Equatable {
   final String? selectedBrandSlug;
   final String searchQuery;
   final String sortBy;
+  final int totalCarsCount;
   final String? errorMessage;
 
   const ShowroomState({
@@ -32,6 +33,7 @@ class ShowroomState extends Equatable {
     this.selectedBrandSlug,
     this.searchQuery = '',
     this.sortBy = 'newest',
+    this.totalCarsCount = 0,
     this.errorMessage,
   });
 
@@ -42,7 +44,8 @@ class ShowroomState extends Equatable {
       selectedBrandSlug != null ||
       searchQuery.trim().isNotEmpty;
 
-  int get availableCarsCount => displayedCars.length;
+  int get availableCarsCount =>
+      totalCarsCount > 0 ? totalCarsCount : displayedCars.length;
 
   ShowroomState copyWith({
     ShowroomStatus? status,
@@ -54,6 +57,7 @@ class ShowroomState extends Equatable {
     String? Function()? selectedBrandSlug,
     String? searchQuery,
     String? sortBy,
+    int? totalCarsCount,
     String? Function()? errorMessage,
   }) {
     return ShowroomState(
@@ -70,6 +74,7 @@ class ShowroomState extends Equatable {
           : this.selectedBrandSlug,
       searchQuery: searchQuery ?? this.searchQuery,
       sortBy: sortBy ?? this.sortBy,
+      totalCarsCount: totalCarsCount ?? this.totalCarsCount,
       errorMessage:
           errorMessage != null ? errorMessage() : this.errorMessage,
     );
@@ -77,15 +82,16 @@ class ShowroomState extends Equatable {
 
   @override
   List<Object?> get props => [
-    status,
-    bodyStyles,
-    brands,
-    allCars,
-    displayedCars,
-    selectedBodyStyleSlug,
-    selectedBrandSlug,
-    searchQuery,
-    sortBy,
-    errorMessage,
-  ];
+        status,
+        bodyStyles,
+        brands,
+        allCars,
+        displayedCars,
+        selectedBodyStyleSlug,
+        selectedBrandSlug,
+        searchQuery,
+        sortBy,
+        totalCarsCount,
+        errorMessage,
+      ];
 }

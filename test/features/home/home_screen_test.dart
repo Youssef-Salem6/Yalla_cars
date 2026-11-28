@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -8,9 +9,11 @@ import 'package:yalla_cars/features/home/presentation/cubit/home_cubit.dart';
 import 'package:yalla_cars/features/home/presentation/cubit/home_state.dart';
 import 'package:yalla_cars/features/home/presentation/screens/home_screen.dart';
 import 'package:yalla_cars/features/home/presentation/widgets/car_360_showcase.dart';
-import 'package:yalla_cars/features/home/presentation/widgets/car_selector_dropdown.dart';
+import 'package:yalla_cars/features/home/presentation/widgets/home_bottom_actions_bar.dart';
+import 'package:yalla_cars/features/home/presentation/widgets/home_mode_toggle_pills.dart';
+import 'package:yalla_cars/features/home/presentation/widgets/home_orbital_dial.dart';
+import 'package:yalla_cars/features/home/presentation/widgets/home_services_grid_view.dart';
 import 'package:yalla_cars/features/home/presentation/widgets/home_top_bar.dart';
-import 'package:yalla_cars/features/home/presentation/widgets/services_grid_4x3.dart';
 
 void main() {
   setUpAll(() {
@@ -131,6 +134,13 @@ void main() {
         ScreenUtilInit(
           designSize: const Size(390, 844),
           builder: (context, _) => MaterialApp(
+            locale: const Locale('ar'),
+            supportedLocales: const [Locale('ar'), Locale('en')],
+            localizationsDelegates: const [
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
             theme: AppTheme.darkTheme,
             home: const Scaffold(
               body: HomeScreen(),
@@ -146,33 +156,63 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
 
-      // 1. Top Bar
+      // 1. Top Bar with hamburger menu, brand logo, and profile avatar
       expect(find.byType(HomeTopBar), findsOneWidget);
-      expect(find.byIcon(Icons.notifications_none_rounded), findsOneWidget);
       expect(find.byIcon(Icons.menu_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.person_outline_rounded), findsOneWidget);
 
-      // 2. Greeting Section
-      expect(find.text('صباح الخير 👋'), findsOneWidget);
-      expect(find.text('كل خدمات عربيتك في مكان واحد'), findsOneWidget);
+      // 2. Hero Section: Discover Your Next Car
+      expect(find.textContaining('اكتشف', findRichText: true), findsOneWidget);
+      expect(find.textContaining('سيارتك القادمة', findRichText: true), findsOneWidget);
 
-      // 3. Active Car Selector Dropdown
-      expect(find.byType(CarSelectorDropdown), findsOneWidget);
-      expect(find.text('Hyundai Elantra 2022'), findsOneWidget);
-
-      // 4. Live 3D Car Showcase Area (Direct 3D with continuous auto-rotation)
+      // 3. Central Stage: 3D Orbital Dial with Live 3D Car Showcase
+      expect(find.byType(HomeOrbitalDial), findsOneWidget);
       expect(find.byType(Car360Showcase), findsOneWidget);
 
-      // 5. 4x3 Grid of 12 Services
-      expect(find.byType(ServicesGrid4x3), findsOneWidget);
-      expect(find.text('تشخيص الأعطال'), findsOneWidget);
-      expect(find.text('كتالوج العربية'), findsOneWidget);
-      expect(find.text('الصيانة'), findsOneWidget);
-      expect(find.text('عداد الكيلومترات'), findsOneWidget);
-      expect(find.text('طلب ونش (SOS)'), findsOneWidget);
-      expect(find.text('قطع الغيار'), findsOneWidget);
-      expect(find.text('إضافة'), findsOneWidget);
-      expect(find.text('عربية'), findsOneWidget);
-      expect(find.text('مقارنة السيارات'), findsOneWidget);
+      // 4. Orbital circular service buttons (all 11 evenly spaced glassmorphic orbs)
+      expect(find.text('العداد'), findsOneWidget);
+      expect(find.text('كتالوج\nالعربية'), findsOneWidget);
+      expect(find.text('طبيب\nالأعطال'), findsOneWidget);
+      expect(find.text('طلب ونش'), findsOneWidget);
+      expect(find.text('سجل\nالصيانة'), findsOneWidget);
+      expect(find.text('مقارنة\nالسيارات'), findsOneWidget);
+      expect(find.text('معرض\nالسيارات'), findsOneWidget);
+      expect(find.text('بيع\nالعربية'), findsOneWidget);
+      expect(find.text('إضافة\nعربية'), findsOneWidget);
+      expect(find.text('قطع\nالغيار'), findsOneWidget);
+      expect(find.text('مراكز\nالخدمة'), findsOneWidget);
+
+      // 4b. Verify interactive orbital dial drag rotates the service buttons smoothly
+      final initialCatalogCenter = tester.getCenter(find.text('كتالوج\nالعربية'));
+      await tester.drag(
+        find.text('كتالوج\nالعربية'),
+        const Offset(80, 30),
+      );
+      await tester.pumpAndSettle();
+      final rotatedCatalogCenter = tester.getCenter(find.text('كتالوج\nالعربية'));
+      expect(
+        (rotatedCatalogCenter - initialCatalogCenter).distance,
+        greaterThan(10.0),
+      );
+
+      // 5. Mode Toggle Pills: Looking for a Car | I Own a Car
+      expect(find.byType(HomeModeTogglePills), findsOneWidget);
+      expect(find.text('ابحث عن سيارة'), findsOneWidget);
+      expect(find.text('أمتلك سيارة'), findsOneWidget);
+
+      // 6. Bottom Actions Bar: New Cars, Used Cars, Rent a Car, Sell Your Car
+      expect(find.byType(HomeBottomActionsBar), findsOneWidget);
+      expect(find.text('سيارات جديدة'), findsOneWidget);
+      expect(find.text('مستعملة'), findsOneWidget);
+      expect(find.text('إيجار سيارات'), findsOneWidget);
+      expect(find.text('بيع سيارتك'), findsOneWidget);
+
+      // 7. Toggle to Grid View
+      final togglePill = find.text('ابحث عن سيارة');
+      await tester.tap(togglePill);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HomeServicesGridView), findsOneWidget);
     });
   });
 }
