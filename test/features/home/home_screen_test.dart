@@ -51,12 +51,11 @@ void main() {
 
     test('sampleFleet contains all vehicles with corresponding 3D models', () {
       final fleet = ActiveCarModel.sampleFleet();
-      expect(fleet.length, 9);
+      expect(fleet.length, 8);
       expect(fleet[0].effective3dModel, contains('elantra'));
       expect(fleet[1].effective3dModel, contains('swift'));
-      expect(fleet[2].effective3dModel, contains('challenger'));
-      expect(fleet[3].effective3dModel, contains('charger'));
-      expect(fleet[4].effective3dModel, contains('lamborghini'));
+      expect(fleet[2].effective3dModel, contains('charger'));
+      expect(fleet[3].effective3dModel, contains('lamborghini'));
     });
   });
 

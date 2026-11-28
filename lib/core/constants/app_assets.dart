@@ -37,8 +37,6 @@ abstract final class AppAssets {
       '$_models3d/2021_hyundai_elantra.glb';
   static const String suzukiSwift3d =
       '$_models3d/2022_suzuki_swift_1.2_glx.glb';
-  static const String dodgeChallengerHellcat3d =
-      '$_models3d/dodge_challenger_srt_hellcat.glb';
   static const String dodgeChargerHellcat3d =
       '$_models3d/dodge_charger_srt_hellcat__high_quality.glb';
   static const String lamborghiniHuracan3d =

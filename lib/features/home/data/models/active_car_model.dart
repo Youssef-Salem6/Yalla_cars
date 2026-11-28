@@ -145,22 +145,6 @@ class ActiveCarModel extends Equatable {
     );
   }
 
-  /// Dodge Challenger SRT Hellcat
-  factory ActiveCarModel.sampleDodgeChallenger() {
-    return const ActiveCarModel(
-      id: 'car_dodge_challenger',
-      make: 'Dodge',
-      model: 'Challenger Hellcat',
-      year: 2023,
-      plateLetters: 'د و ج',
-      plateNumbers: '7070',
-      currentOdometer: 19000,
-      nextOilOdometer: 25000,
-      oilHealthPercent: 0.91,
-      model3dUrl: AppAssets.dodgeChallengerHellcat3d,
-    );
-  }
-
   /// Dodge Charger SRT Hellcat
   factory ActiveCarModel.sampleDodgeCharger() {
     return const ActiveCarModel(
@@ -262,7 +246,6 @@ class ActiveCarModel extends Equatable {
     return [
       ActiveCarModel.sampleHyundai(),
       ActiveCarModel.sampleSuzuki(),
-      ActiveCarModel.sampleDodgeChallenger(),
       ActiveCarModel.sampleDodgeCharger(),
       ActiveCarModel.sampleLamborghini(),
       ActiveCarModel.sample(),
